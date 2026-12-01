@@ -27,7 +27,7 @@ knitr::opts_chunk$set(
 
 This note develops likelihood theory for group testing when pools are collected in clusters, such as multiple mosquito pools collected at each trapping location. We first consider iid location-specific prevalences drawn from an arbitrary non-degenerate distribution on $[0,1]$. This general formulation establishes the asymptotic behaviour of the naive independent-pool estimator, including results for unequal pool sizes, without assuming a particular mixing distribution. We then specialise the asymptotic-bias results to beta mixing, for which exact moment expressions and rare-prevalence approximations are available.
 
-Next, we develop sharp distribution-free partial-identification bounds for marginal prevalence from the limiting distribution of positive-pool counts at each location. Finally, we introduce logit-normal mixing as an alternative for the subsequent location-level likelihood, sufficiency, monotone-likelihood-ratio and fixed-ICC analyses.
+Next, we develop sharp distribution-free partial-identification bounds for marginal prevalence from the limiting distribution of positive-pool counts at each location. For a finite survey we then estimate the two endpoints by maximum likelihood. The equal-size case uses classical binomial-mixture results. With several sizes at each location, the joint count likelihood changes which empirical moments can be retained. Finally, we introduce logit-normal mixing as an alternative for the subsequent location-level likelihood, sufficiency, monotone-likelihood-ratio and fixed-ICC analyses.
 
 The basic sampling model uses the same number of pools at each independent location. The general mixed-pool-size theorem additionally allows several pool sizes per location, provided the design is identical across locations and independent of location prevalence.
 
@@ -1173,11 +1173,138 @@ Because $d=3$ is odd, the lower prevalence bound is $1-\int x\,d\xi^-(x)$ and th
 The comparison theorem guarantees that $(10,40)$ gives an interval contained in that for $(25,25)$ for every population because its two smallest positive exponents, $10$ and $40$, are at most $25$ and $50$, respectively. For this population the width decreases by about 70.2%. Reducing the size-$40$ pool to size $10$ then widens the interval from 1.95 to 2.56 percentage points. The two equal pools identify only exponents $10$ and $20$. These are population identification intervals. With finitely many locations, precision also depends on how accurately the survey estimates the joint count probabilities.
 
 
+## Maximum likelihood estimation of the sharp prevalence bounds
+
+Suppose we have sampled $w$ independent locations. The population probabilities $\boldsymbol\pi$ in the identification theorems are now unknown. The targets are the two numbers $p_{\min}(\boldsymbol\pi)$ and $p_{\max}(\boldsymbol\pi)$. To estimate them, we fit a count distribution that could have arisen under the sampling model and then evaluate both bounds at this one fit.
+
+**Relation to previous work.** The likelihood results have the following origins.
+
+- **Established binomial-mixture results.** For a common pool size, the likelihood for the count at a location is exactly the binomial-mixture likelihood studied by Wood (1999). D'Haultfœuille and Rathelot (2017, Section 3.1) already fit this likelihood subject to the moment constraints, distinguish feasible empirical moments from a boundary fit, and plug the fitted moments into sharp bounds for segregation indices. The first-moment equation also has a precedent in the finite-mixture result of Karlis and Xekalaki (1999) for one-parameter exponential families.
+- **Consequences for equal-sized pools.** Here the latent binomial probability is pool positivity $Q_j$. Replacing the segregation functional by $f_s(q)=1-(1-q)^{1/s}$ gives bounds on individual prevalence by the same plug-in argument. We derive the first-moment equation directly, including fits with mass at $0$ or $1$, because it removes one variable from the numerical optimisation.
+- **Extension to mixed sizes.** Lindsay's (1983) general mixture-likelihood geometry still applies. What changes is which joint count distributions the design permits. We show exactly when an infeasible empirical histogram forces a boundary fit, and give examples showing why neither the equal-size boundary rule nor preservation of the smallest identified moment carries over in full. We have not found these two design-specific conclusions for clustered group testing in the literature we reviewed.
+
+### Estimating both endpoints from an equal-size histogram
+
+Let $n_r$ be the number of locations with $r$ positive pools out of $v$, and let $h_r=n_r/w$. There are three objects to distinguish. The vector $h$ is observed. Its empirical moment vector $\widetilde m$ is obtained by the factorial-moment transform. The fitted vector $\widehat m$ must also be realisable as the moments of a probability distribution on $[0,1]$. More explicitly, write
+$$
+\widetilde m_k=\frac{1}{\binom vk}\sum_{r=k}^v\binom rk h_r,
+\qquad
+\mathcal C_v=\left\{\left(\int q^k\,d\xi(q)\right)_{k=1}^v:
+            \xi\text{ a probability law on }[0,1]\right\}.
+$$
+For example, $\widetilde m_1$ is the fraction of all pools testing positive, and $\widetilde m_2$ is the fraction of within-location pairs of pools for which both tests are positive. Each is unbiased for its population counterpart. A finite sample can nevertheless give $\widetilde m_2<\widetilde m_1^2$, which would require $\operatorname{Var}(Q_j)<0$.
+
+Given a candidate $m\in\mathcal C_v$, take any representing law $\xi$ and put $b_r(q)=\binom vr q^r(1-q)^{v-r}$. Since $b_r$ is a polynomial of degree at most $v$, all laws representing $m$ give the same $\pi_r(m)=\int b_r(q)\,d\xi(q)$. Independence of the locations gives a multinomial likelihood for the **location histogram**. Up to an additive constant its logarithm is
+$$
+\ell(m)=\sum_{r:n_r>0} n_r\log\pi_r(m).
+$$
+An observed cell assigned probability zero gives log likelihood $-\infty$.
+
+**Proposition (MLE with a common pool size).** If $\widetilde m\in\mathcal C_v$, the MLE is $\widehat m=\widetilde m$. If $\widetilde m\notin\mathcal C_v$, every maximiser lies on the boundary of $\mathcal C_v$. In either case
+$$
+\boxed{\widehat m_1=\widetilde m_1=\frac{1}{wv}\sum_{r=0}^v r n_r.}
+$$
+For an infeasible empirical vector we may therefore hold $m_1$ fixed and maximise $\ell$ jointly over the feasible values of $m_2,\ldots,m_v$.
+
+**Proof of the feasible-or-boundary result.** In the unrestricted multinomial model the unique best-fitting cell probabilities are the observed proportions $h$. The transform between normalised cell probabilities and $m$ is invertible, so $\pi(\widetilde m)=h$. This proves the first assertion. For the second, suppose an interior point $m$ maximised the likelihood although $\widetilde m$ were infeasible. For sufficiently small $t>0$, $m_t=(1-t)m+t\widetilde m$ would still be feasible. Cell probabilities are affine in moment coordinates, so $\pi(m_t)=(1-t)\pi(m)+th$. Concavity of the log likelihood, together with the strictly larger unrestricted value at $h$, gives a strictly larger value at $m_t$ than at $m$. This contradicts maximality. A maximum exists because the feasible space is compact and the log likelihood is upper semicontinuous. $\square$
+
+**Proof of the first-moment equation.** We need a change in the fitted distribution that is allowed in *both* directions, even at a boundary fit. Starting at any fitted histogram $\widehat\pi$, multiply cell $r$ by $e^{tr}$ and renormalise. Positive $t$ favours larger counts and negative $t$ favours smaller counts. To see that the whole path remains in the model, put $A_t(q)=1-q+e^tq$ and $q_t=e^tq/A_t(q)$. Direct substitution in the binomial mass function gives
+$$
+e^{tr}b_r(q)=A_t(q)^v b_r(q_t).
+$$
+Thus the tilted distribution is another binomial mixture. Move each component from $q$ to $q_t$, multiply its mass by $A_t(q)^v$, and divide all masses by their new total. This operation works also at $q=0$ and $q=1$.
+
+The resulting cell probabilities are $\pi_r(t)=e^{tr}\widehat\pi_r/Z(t)$ with $Z(t)=\sum_r e^{tr}\widehat\pi_r$. Along this path the change in log likelihood is $t\sum_r rn_r-w\log Z(t)$. At the maximum its derivative at zero must vanish. Since $Z(0)=1$, this gives
+$$
+\underbrace{\frac1w\sum_r rn_r}_{\text{observed mean count}}
+=\underbrace{\sum_r r\widehat\pi_r}_{\text{fitted mean count}}
+=v\widehat m_1 .
+$$
+Dividing by $v$ gives the claimed identity. $\square$
+
+**Obtaining the endpoints.** For an interior fit and $s>1$, construct the two principal representations $\widehat\xi^-$ and $\widehat\xi^+$ of $\widehat m$ as in **Sharp distribution-free identification bounds**. By invariance of maximum likelihood,
+$$
+\widehat p_{\min}=\int f_s(q)\,d\widehat\xi^-(q),\qquad
+\widehat p_{\max}=\int f_s(q)\,d\widehat\xi^+(q).
+$$
+Both laws predict exactly the same fitted histogram. Mixing the two laws in any proportion leaves that histogram fixed and gives every prevalence between the fitted endpoints at the same maximised likelihood. At a boundary fit there is a unique representing law, so the two estimates coincide. For $s=1$, both equal $\widehat m_1$ at every fit.
+
+**Two samples with two pools of size 25.** First suppose $(n_0,n_1,n_2)=(88,10,2)$. Then $\widetilde m_1=(10+2\times2)/200=0.07$ and $\widetilde m_2=2/100=0.02$. The strict inequalities $0.07^2<0.02<0.07$ put the empirical vector in the interior. Substitution in **Explicit sharp bounds for one or two pools per location** gives $\widehat p_{\min}=0.328\%$ and $\widehat p_{\max}=1.933\%$. No numerical optimisation is needed in this sample.
+
+Now suppose $(n_0,n_1,n_2)=(64,34,2)$. We observe $34+2(2)=38$ positive pools out of 200, and both pools are positive at two of 100 locations. Thus $\widetilde m_1=0.19$ and $\widetilde m_2=0.02$. Feasibility requires $m_1^2\le m_2\le m_1$. Since $0.02<0.19^2$, the fit lies on the boundary. The upper boundary $m_2=m_1$ would give $\pi_1=2(m_1-m_2)=0$, although 34 locations had exactly one positive pool. The fit must therefore lie on $m_2=m_1^2$. Here $Q_j$ is constant at $q$, and the likelihood reduces to
+$$
+[(1-q)^2]^{64}[2q(1-q)]^{34}[q^2]^2
+\ \propto\ q^{38}(1-q)^{162}.
+$$
+Its maximum is at $q=0.19$, giving $\widehat m_2=0.0361$. At $s=25$ both endpoint estimates are $1-0.81^{1/25}=0.839\%$. The fitted endpoints agree, but their common estimated value still has sampling uncertainty. A confidence interval would also need to account for observing only $w$ locations.
+
+### Which results carry over to mixed pool sizes?
+
+Keep the allocation $(s_a,v_a)$ fixed across locations. Record the *joint* counts $\boldsymbol N_j=(N_{j1},\ldots,N_{jk})$ of negative pools by size. Let $H_{\boldsymbol n}$ count locations with outcome $\boldsymbol n$, and put $h_{\boldsymbol n}=H_{\boldsymbol n}/w$. Now the mixing variable is $X_j=1-P_j$. For a location with $X_j=x$, the probability of observing this cell is
+$$
+b_{\boldsymbol n}(x)=\prod_{a=1}^k\binom{v_a}{n_a}
+                 (x^{s_a})^{n_a}(1-x^{s_a})^{v_a-n_a}.
+$$
+Expanding the product and integrating replaces each $x^\lambda$ by $m_\lambda=E(X_j^\lambda)$. We obtain a cell probability $\pi_{\boldsymbol n}(m)$ affine in the $d$ free moments $m=(m_{\lambda_1},\ldots,m_{\lambda_d})$ from **Identification with multiple pool sizes**, with $m_0=1$.
+
+There are now *two* requirements for a histogram to be feasible. First, every way of estimating a given power must give the same value. For instance, a negative size-$2s$ pool and a pair of negative size-$s$ pools both have conditional probability $x^{2s}$. Second, the distinct moment values must have a common representing law for $X_j$ on $[0,1]$. It helps to impose these requirements in stages. Write $\mathcal P_{\rm lin}$ for the set of normalised, nonnegative arrays $\pi(m)$ obtained by allowing the $d$ moment coordinates to take arbitrary real values. Write $\mathcal C_{\mathcal A}$ for the smaller **moment** space in which these coordinates actually have a representing law. Thus the model histograms are precisely $\pi(\mathcal C_{\mathcal A})\subseteq\mathcal P_{\rm lin}$.
+
+**Proposition (MLE with a fixed mixed-size design).** Maximise
+$$
+\ell(m)=\sum_{\boldsymbol n:H_{\boldsymbol n}>0}
+                 H_{\boldsymbol n}\log\pi_{\boldsymbol n}(m)
+\quad\text{over }m\in\mathcal C_{\mathcal A}.
+$$
+If the empirical joint histogram is feasible, its joint factorial moments give the MLE. More generally, first consider the multinomial likelihood maximised over $\mathcal P_{\rm lin}$. Any such maximiser having feasible moments is also a full-model MLE. If none has feasible moments, every full-model maximiser is on the boundary of $\mathcal C_{\mathcal A}$.
+
+**Proof.** A feasible empirical histogram already attains the unrestricted multinomial maximum. The joint factorial-moment identities recover each $m_\lambda$ from a histogram in $\mathcal P_{\rm lin}$, so the affine map $m\mapsto\pi(m)$ is one-to-one. If a maximiser over the larger set belongs to the smaller set, restricting the fit cannot improve on it. Otherwise take any interior feasible moment vector and draw the segment towards the moment coordinates of a maximiser over the larger set. The initial part of the segment is feasible. Since the far endpoint has strictly greater likelihood, concavity gives a likelihood increase along that initial part. This rules out an interior maximum. $\square$
+
+If all exponent sums $\sum_a r_as_a$ from different class-count vectors $\boldsymbol r$ are distinct, every empirical factorial moment has its own coordinate. The joint factorial transform is then invertible on the entire histogram simplex (it is the product of the invertible single-class transforms). Here $\mathcal P_{\rm lin}$ is the entire simplex, so an infeasible empirical histogram again implies a boundary MLE. The next two examples show why this qualification matters, and why fixing the empirical first moment is a separate question.
+
+**Example 1. An infeasible histogram with an interior MLE.** At each of 60 locations test two pools of size $s$ and one of size $2s$. Both tables below count *locations*. Rows give the number of negative small pools and columns indicate whether the large pool was negative.
+
+| Negative small pools | Observed, large positive | Observed, large negative | Fitted, large positive | Fitted, large negative |
+|---:|---:|---:|---:|---:|
+| 0 | 18 | 1 | 18 | 2 |
+| 1 | 14 | 3 | 14 | 6 |
+| 2 | 12 | 12 | 8 | 12 |
+
+In the observed table, both small pools were negative at $24/60$ locations, whereas the large pool was negative at $16/60$. Both frequencies would have to equal $m_{2s}$ if this were a population table. No moment vector can reproduce the observations exactly.
+
+To verify the fitted table, put $U=X^s$ and take $U$ uniform on $[0,1]$. Conditional on $U=u$, the small-pool negative count $i$ is binomial with parameters $(2,u)$ and the large-pool negative indicator $j$ is Bernoulli with probability $u^2$. For instance, the bottom-right fitted count is $60\int_0^1 u^2u^2\,du=12$. The other five follow by the same integration. This law gives an interior moment vector. A supporting hyperplane at a boundary vector would yield a nonzero polynomial in $u$ that was nonnegative on $[0,1]$ and had integral zero. Such a polynomial is positive on an interval, which the uniform law assigns positive mass.
+
+Why does it maximise likelihood? In cell $(i,j)$ the ratio of observed to fitted counts in the table is $1+(\mathbf 1_{\{i=2\}}-j)/2$. For **every** candidate mixing law, the expectation of the term in parentheses is zero, since both indicators have conditional expectation $u^2$. Write $\pi^*$ for the fitted cell probabilities. Using $\log z\le z-1$, every other feasible $\pi$ satisfies
+$$
+\frac{\ell(\pi)-\ell(\pi^*)}{w}
+\le \sum_{ij}\frac{h_{ij}}{\pi^*_{ij}}\pi_{ij}-1=0.
+$$
+Thus the fit is globally optimal with interior moments. The observed discrepancy arose already at the stage of matching two estimates of the same moment.
+
+**Example 2. The smallest identified moment can move.** Suppose each location has one pool of size two and one of size four. The exponents $0,2,4,6$ are all distinct. Suppose every location records a negative size-two pool and a positive size-four pool. The empirical estimate of $m_2$ is one. Yet $E(X^2)=1$ would force $X=1$ everywhere, giving probability zero to a positive size-four pool. The probability of the observed cell is $E[X^2(1-X^4)]$. Its largest possible value is the maximum of $x^2(1-x^4)$ on $[0,1]$, attained by putting all mass at the maximising $x$. Differentiation gives $2x(1-3x^4)=0$, so $x=3^{-1/4}$ and $\widehat m_2=1/\sqrt 3$. This fit is on the boundary, but it adjusts even the smallest moment. The common-binomial tilt used for equal sizes need not preserve the relation between size-specific negative probabilities $x^{s_a}$ in a mixed design.
+
+To obtain the mixed-size endpoint MLEs, apply **Sharp bounds from a generalised moment problem** to the single fitted moment vector. If all $s_a>1$, evaluate $1-\int x\,d\xi$ under each fitted principal representation and take the smaller and larger values, respectively. This gives the parity-specific ordering proved above. At a boundary fit the two laws coincide. If the design includes an individual test then $p=1-m_1$ is identified and both estimates equal $1-\widehat m_1$.
+
+### Computing the fit in moment coordinates or by nodes and weights
+
+**Moment coordinates.** First check whether the observed histogram is generated by a feasible moment vector. If so, use its moments immediately. Otherwise maximise the count likelihood over feasible moments, fixing only the empirical first moment in the common-size case. For a mixed design one may optimise the full joint likelihood directly, without first fitting $\mathcal P_{\rm lin}$. The computational advantage is concavity. Along the segment between any two feasible moment vectors the cell probabilities interpolate linearly, and the logarithm is concave. Every local maximum is therefore global. The work lies in enforcing moment feasibility. For consecutive powers the truncated Hausdorff moment conditions provide positive semidefinite matrix tests. For sparse integer powers an exact option is to add the missing moments through $\lambda_d$ as auxiliary variables and require the completed sequence to pass those tests (Krein and Nudelman, 1977).
+
+**Nodes and weights.** Alternatively choose either one of the principal support patterns given earlier. At proposed nodes $u_i$ with weights $a_i$, evaluate each cell probability directly as $\sum_i a_i b_c(u_i)$, where $c$ indexes a count cell. Feasibility is automatic as long as the ordered nodes lie in $[0,1]$, the prescribed endpoints are respected and the weights are nonnegative and sum to one. Allow zero weights and limits in which nodes meet or reach an endpoint to include boundary fits. For an interior moment vector either principal representation has exactly as many free parameters as there are nonconstant identified moments. For example, with $v=3$, the lower representation has two free nodes and one free weight. The upper representation has one free node between two prescribed endpoints and two free weights. Fit either set of three parameters, recover the moments, and construct the other representation by quadrature. Fitting six free parameters would count the same information twice.
+
+For fixed nodes the log likelihood is concave in the weights. When the nodes move, the cell probabilities depend nonlinearly on them and joint concavity generally fails. Lindsay's (1983) score criterion gives a way to check a numerical answer. Given candidate fitted probabilities $\widehat\pi_c>0$ in every occupied cell, replace a fraction $\epsilon$ of the fitted mixing law by an atom at any $u\in[0,1]$. Cell $c$ then has probability $(1-\epsilon)\widehat\pi_c+\epsilon b_c(u)$. The derivative of the *per-location log likelihood* at $\epsilon=0$ is
+$$
+D(u)=\sum_{c:h_c>0}\frac{h_c b_c(u)}{\widehat\pi_c}-1.
+$$
+A positive value gives an explicit change that improves the fit. Conversely, if $D(u)\le0$ for all $u$, integrating this inequality against any competing law and applying $\log z\le z-1$ as in Example 1 proves global optimality. Here $D$ is a polynomial, so for modest degrees one can check the endpoints and all interior stationary points.
+
+**Why higher empirical moments are fitted jointly.** This criterion also supplies a small counterexample to sequentially freezing every feasible lower moment. With $v=3$ and $(n_0,n_1,n_2,n_3)=(18,5,8,1)$, the empirical moments are $(1/4,11/96,1/32)$. The first two are feasible together, since $(1/4)^2<11/96<1/4$. A candidate mixing law $\tfrac12\delta_0+\tfrac12\delta_{1/2}$ instead gives expected counts $(18,6,6,2)$. Substitution into the score gives $D(q)=-2q(q-1/2)^2\le0$, certifying this fit. Its moment vector is $(1/4,1/8,1/16)$. All cells are occupied, so the likelihood is strictly concave in the cell probabilities and the fitted histogram is unique. Holding the second moment at $11/96$ would miss the maximum, even though the empirical first two moments could have been extended to a feasible vector.
+
 ## References for the identification argument
 
 - George, E. O., and Bowman, D. (1995). A full likelihood procedure for analysing exchangeable binary data. *Biometrics*, **51**, 512–523. https://doi.org/10.2307/2532939
+- Lindsay, B. G. (1983). The geometry of mixture likelihoods: a general theory. *Annals of Statistics*, **11**, 86–94. https://doi.org/10.1214/aos/1176346059
+- Karlis, D., and Xekalaki, E. (1999). Improving the EM algorithm for mixtures. *Statistics and Computing*, **9**, 303–307. https://doi.org/10.1023/A:1008968107680
 - Wood, G. R. (1999). Binomial mixtures: Geometric estimation of the mixing distribution. *Annals of Statistics*, **27**, 1706–1721. https://doi.org/10.1214/aos/1017939148 (especially the Introduction and Section 4).
-- D'Haultfœuille, X., and Rathelot, R. (2017). Measuring segregation on small units: A partial identification analysis. *Quantitative Economics*, **8**(1), 39–73. https://doi.org/10.3982/QE501 (especially Section 2.3 on principal representations and their computation).
+- D'Haultfœuille, X., and Rathelot, R. (2017). Measuring segregation on small units: A partial identification analysis. *Quantitative Economics*, **8**(1), 39–73. https://doi.org/10.3982/QE501 (especially Sections 2.3 and 3.1 on principal representations and constrained maximum likelihood).
 - Karlin, S., and Studden, W. J. (1966). *Tchebycheff Systems: With Applications in Analysis and Statistics*. Interscience Publishers, New York (especially pp. 55--56 on principal representations).
 - Gautschi, W. (2004). *Orthogonal Polynomials: Computation and Approximation*. Oxford University Press (especially Section 1.4.2 on Gauss, Gauss--Radau, and Gauss--Lobatto quadrature). https://doi.org/10.1093/oso/9780198506720.001.0001
 - Pachón, R., and Trefethen, L. N. (2009). Barycentric-Remez algorithms for best polynomial approximation in the chebfun system. *BIT Numerical Mathematics*, **49**, 721–741. https://doi.org/10.1007/s10543-009-0240-1
