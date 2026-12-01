@@ -494,13 +494,13 @@ The comparison theorem guarantees that $(10,40)$ gives an interval contained in 
 
 # Inference from finitely many locations
 
-Let $n_r$ count the locations with $K_j=r$, $w=\sum_r n_r$, and $\widehat H(k)=w^{-1}\sum_{r=0}^k n_r$. We first consider a common pool size $s$ and a common number $v$ of pools per location. The sampling units are the $w$ independent locations. The empirical factorial moments are individually unbiased for $m_k$, but their vector can be infeasible. For example, if every two-pool location has one positive pool, the empirical moments are $\widehat m_1=1/2$ and $\widehat m_2=0$. They imply a negative variance for $Q_j$.
+Let $n_r$ count the locations with $K_j=r$, $w=\sum_r n_r$, and $\widehat H(k)=w^{-1}\sum_{r=0}^k n_r$. We first consider a common pool size $s$ and a common number $v$ of pools per location. The sampling units are the $w$ independent locations. The empirical factorial moments are individually unbiased for $m_k$, but their vector can be infeasible. For example, if every two-pool location has one positive pool, the empirical moments are $\widetilde m_1=1/2$ and $\widetilde m_2=0$. They imply a negative variance for $Q_j$.
 
 ## What can a point estimate target?
 
 Write $[L(H),U(H)]$ for the sharp prevalence interval given the population count CDF $H$. If its width is positive, the two extremising laws yield the same distribution of every sample, for every $w$. Any integrable statistic therefore has the same expectation under both laws. Its maximum absolute bias over the two laws is at least $\{U(H)-L(H)\}/2$ for every $w$. This proves that asymptotically unbiased estimation of the true prevalence across arbitrary mixing laws is impossible in a fixed, partially identifying design. The two endpoints and their midpoint, however, are identifiable targets. At known $H$, the midpoint minimises worst-case absolute error over compatible prevalences. Reporting the two endpoints alongside this point summary quantifies its unavoidable error.
 
-To estimate these targets, put nodes $0=u_0<\cdots<u_G=1$ on the individual-prevalence scale. For $0\leq k<v$, define
+The package estimates these targets by minimum CDF distance. Put nodes $0=u_0<\cdots<u_G=1$ on the individual-prevalence scale. For $0\leq k<v$, define
 $$
 B_k(u)=\Pr\{\mathrm{Binomial}(v,1-(1-u)^s)\leq k\}.
 $$
@@ -509,6 +509,64 @@ Choose probability weights on these nodes to minimise $\max_k|\sum_i a_i B_k(u_i
 **Consistency of the endpoint estimates.** Keep $s,v$ fixed and let the largest grid spacing tend to zero as $w$ increases. Rounding the prevalence of each location to its nearest node approximates all $v$ population CDF ordinates uniformly, by continuity on a compact interval. The minimum CDF distance is therefore at most this approximation error plus $\|\widehat H-H\|_\infty$. The empirical CDF converges almost surely, which gives $\widetilde H\to H$. On the relative interior of the feasible count laws, $L$ is bounded and convex, and $U$ is bounded and concave, by mixing feasible laws. Both are continuous there. At a boundary point the representing law is unique. Weak compactness then forces the extremisers of every convergent sequence of feasible count laws to have that same limiting law. Thus both fitted endpoints and their midpoint converge almost surely to their population targets at every feasible law. Boundedness implies convergence of their expectations and hence asymptotic unbiasedness for those targets. When $L=U$, they are also consistent and asymptotically unbiased for prevalence.
 
 An alternative design can aim directly at prevalence. For example, testing one randomly chosen individual at every location gives an unbiased sample mean with variance $p(1-p)/w$. With equal pool sizes and increasing within-location replication, consider $\overline p_{w,v}=w^{-1}\sum_j f_s(K_j/v)$. Conditional Jensen gives a nonnegative bias. Since $|f_s(x)-f_s(y)|\le |x-y|^{1/s}$, conditional binomial variance and Jensen's inequality bound the bias uniformly by $(4v)^{-1/(2s)}$. Independent locations give $\operatorname{Var}(\overline p_{w,v})\le 1/(4w)$. Thus increasing both $w$ and $v$ at fixed $s$ restores consistency without specifying a mixing family, although the uniform bound can decay slowly for large pools.
+
+## Maximum likelihood estimates of the sharp bounds
+
+The endpoints are identifiable functions of the count law, so their maximum likelihood estimates (MLEs) follow by fitting that law once and evaluating both bounds at the fit. We first give the result for equal pools, where the empirical histogram determines a single candidate moment vector and the likelihood preserves its first component exactly.
+
+### Equal pool sizes
+
+Write $h_r=n_r/w$ for the empirical frequency of $r$ positive pools and $\mathcal C_v$ for the set of feasible vectors $(m_1,\ldots,m_v)$ of moments of $Q_j$. Put
+$$
+\widetilde m_k=\sum_{r=k}^v \frac{\binom rk}{\binom vk}h_r,\qquad
+b_r(q)=\binom vr q^r(1-q)^{v-r}.
+$$
+For any mixing law $\xi$ with moment vector $m$, the cell probability $\pi_r(m)=\int b_r(q)\,d\xi(q)$ is affine in $m$. The multinomial log likelihood, up to an additive constant, is $\ell(m)=\sum_{r:n_r>0}n_r\log\pi_r(m)$ [@Wood1999].
+
+**Proposition (Maximum likelihood with equal pools).** If $\widetilde m\in\mathcal C_v$, then $\widehat m=\widetilde m$ is the MLE. Otherwise every maximiser lies on the boundary of $\mathcal C_v$. In both cases
+$$
+\widehat m_1=\widetilde m_1=\frac{1}{wv}\sum_{r=0}^v r n_r.
+$$
+Thus for an infeasible empirical vector we can fix $m_1$ and maximise $\ell$ jointly over the remaining feasible moments. Given a maximiser $\widehat m$, the endpoint MLEs are $p_{\min}(\boldsymbol\pi(\widehat m))$ and $p_{\max}(\boldsymbol\pi(\widehat m))$. At a boundary fit these estimates coincide.
+
+**Proof.** The factorial-moment transform is an affine bijection between normalised histograms and moment coordinates. The unrestricted multinomial maximum is the empirical histogram $h$. If $h$ is feasible it achieves the constrained maximum. Otherwise, from any interior feasible law a short step towards $h$ remains feasible and strictly increases the log likelihood by concavity. A maximum exists by compactness and upper semicontinuity.
+
+For any maximising law with cell probabilities $\widehat\pi_r$, consider the tilted probabilities $\pi_r(t)=e^{tr}\widehat\pi_r/\sum_l e^{tl}\widehat\pi_l$. They are feasible for every real $t$. Tilting a binomial component at $q$ changes its success probability to $e^tq/(1-q+e^tq)$ and reweights its mixing mass by $(1-q+e^tq)^v$ before normalisation. Differentiating the log likelihood at its maximum $t=0$ gives $\sum_r rn_r=w\sum_r r\widehat\pi_r=wv\widehat m_1$. Invariance of maximum likelihood gives the endpoint estimates. At a boundary point the representing law is unique by the sharp identification theorem. $\square$
+
+For example, with two pools per location and $(n_0,n_1,n_2)=(64,34,2)$, the empirical moments $(0.19,0.02)$ violate $m_2\ge m_1^2$. The boundary $m_2=m_1$ assigns zero probability to one positive pool. The MLE therefore lies on $m_2=m_1^2$, with $\widehat m_1=0.19$ and $\widehat m_2=0.0361$. The common fitted endpoint is $f_s(0.19)$. Its sampling uncertainty remains even though the fitted identification interval has width zero. With three pools, even a feasible pair of empirical lower moments can change. For counts $(18,5,8,1)$ the empirical vector is $(1/4,11/96,1/32)$, whereas the MLE puts equal mass at $0$ and $1/2$, giving $(1/4,1/8,1/16)$. The score check below reduces to $-2q(q-1/2)^2\leq0$ for this fit.
+
+### Mixed pool sizes
+
+Retain the joint histogram of negative counts, with the same allocation $(s_a,v_a)$ at every location. Write $h_{\boldsymbol n}=n_{\boldsymbol n}/w$ for the empirical frequency of count vector $\boldsymbol n$. At $X_j=x$ its probability is
+$$
+b_{\boldsymbol n}(x)=\prod_a\binom{v_a}{n_a}
+          x^{s_a n_a}(1-x^{s_a})^{v_a-n_a}.
+$$
+The model cell probabilities $\pi_{\boldsymbol n}(m)=\int b_{\boldsymbol n}(x)\,d\xi(x)$ are affine in the $d$ free moments $m=(m_{\lambda_1},\ldots,m_{\lambda_d})$ defined above. Let $\mathcal C_{\mathcal A}$ be their feasible moment space. Let $\mathcal P_{\mathrm{lin}}$ contain all probability arrays of the form $\boldsymbol\pi(m)$ for real $m$ with $m_0=1$, before requiring $m\in\mathcal C_{\mathcal A}$. This separates the linear identities among cells from the requirement that the moments have a representing probability law on $[0,1]$.
+
+**Proposition (Maximum likelihood with mixed pools).** Maximise $\sum_{\boldsymbol n:h_{\boldsymbol n}>0} n_{\boldsymbol n}\log\pi_{\boldsymbol n}(m)$ over $m\in\mathcal C_{\mathcal A}$. If the empirical joint histogram is feasible, its factorial moments give the MLE. More generally, if any likelihood maximiser over $\mathcal P_{\mathrm{lin}}$ has feasible moments, it is also a constrained MLE. If none does, every constrained maximiser is on the boundary of $\mathcal C_{\mathcal A}$. Evaluate the mixed-size sharp bounds at the fitted moments to obtain the endpoint MLEs, using $1-\widehat m_1$ for both if the design includes individual tests.
+
+**Proof.** The joint factorial-moment identity recovers every coordinate of $m$ from $\boldsymbol\pi(m)$, so the affine map is injective. A feasible maximiser of the relaxed likelihood also maximises the constrained likelihood. Otherwise a short step from any interior feasible point towards a relaxed maximiser increases the likelihood, by the same segment argument as for equal pools. The endpoint claim follows by invariance. $\square$
+
+When all subset-sum exponents $\sum_a r_as_a$ for the admissible class counts $\boldsymbol r$ are distinct, the joint factorial-moment transform is square and invertible, and $\mathcal P_{\mathrm{lin}}$ is the whole probability simplex. The feasible-empirical or boundary rule then applies directly. With repeated exponents, two empirical factorial moments estimating the same population quantity can disagree. For example, two size-$s$ pools and one size-$2s$ pool give two estimates of $E(X^{2s})$ from the frequency of locations with both small pools negative and the frequency with the large pool negative. An interior fit is possible even when these frequencies disagree. For example, let the observed counts, in rows $i=0,1,2$ negative small pools and columns $j=0,1$ negative large pools, be
+$$
+(n_{ij})=\begin{pmatrix}18&1\\14&3\\12&12\end{pmatrix}.
+$$
+The two empirical estimates are $24/60$ and $16/60$. Yet $X^s$ uniform on $[0,1]$ gives an interior moment vector and fitted counts $(18,2)$, $(14,6)$ and $(8,12)$ in the three rows. The score check below gives zero everywhere, since the observed-to-fitted cell ratios are $1+(\mathbf{1}_{\{i=2\}}-j)/2$, and at every $x$ $\mathbf{1}_{\{i=2\}}$ and $j$ have the same conditional expectation $x^{2s}$.
+
+Even without repeated exponents, the smallest identified moment need not retain its empirical value. Suppose every location has a negative size-two pool and a positive size-four pool. Its cell probability is $E[X^2(1-X^4)]$, maximised by putting all mass at the unique maximiser $x=3^{-1/4}$. Thus $\widehat m_2=1/\sqrt{3}$ although the empirical size-two negative fraction is one. In mixed designs the likelihood generally requires joint optimisation over all identified moments.
+
+### Optimising moments or a principal representation
+
+In either design, moment coordinates give a concave log likelihood on a convex set, so every local maximum is global. The computational cost is enforcing moment feasibility. With consecutive powers one can use the truncated Hausdorff moment conditions [@KreinNudelman1977]. For sparse integer exponents one exact option is to introduce the missing powers up to $\lambda_d$ and require the completed sequence to satisfy those conditions.
+
+Alternatively, fit **one** principal representation by varying its ordered nodes in $[0,1]$ and its nonnegative weights summing to one. This parametrisation covers the interior and reaches boundary laws by allowing zero weights, coincident nodes or endpoint nodes. Each principal representation has as many free parameters in the interior as there are identified nonconstant moments. Feasibility is immediate, and the log likelihood is concave in the weights for fixed nodes, but moving the nodes makes the joint optimisation generally nonconcave. Recover the other representation from the fitted moments if the fit is interior. At a boundary fit the one fitted law gives both endpoints.
+
+A global check is available for a candidate node-and-weight fit. Write $b_c(u)$ for the conditional probability of cell $c$ at a mixing value $u$, and $\widehat\pi_c$ for its fitted probability, positive in each occupied cell. Adding a small amount of mass at $u$ gives the per-location likelihood score
+$$
+D(u)=\sum_{c:h_c>0}\frac{h_c b_c(u)}{\widehat\pi_c}-1.
+$$
+The fit is a global MLE exactly when $D(u)\le0$ throughout $[0,1]$. Necessity follows by adding an atom, and sufficiency follows by integrating the score against any competing mixing law and using concavity. Here $D$ is a polynomial in $q$ for equal pools and in $x$ for mixed pools. For modest degrees it can be checked at the endpoints and the real roots of its derivative in $(0,1)$ [@Wood1999].
 
 ## A finite-sample confidence interval for the whole identified set
 
