@@ -1173,6 +1173,107 @@ Because $d=3$ is odd, the lower prevalence bound is $1-\int x\,d\xi^-(x)$ and th
 The comparison theorem guarantees that $(10,40)$ gives an interval contained in that for $(25,25)$ for every population because its two smallest positive exponents, $10$ and $40$, are at most $25$ and $50$, respectively. For this population the width decreases by about 70.2%. Reducing the size-$40$ pool to size $10$ then widens the interval from 1.95 to 2.56 percentage points. The two equal pools identify only exponents $10$ and $20$. These are population identification intervals. With finitely many locations, precision also depends on how accurately the survey estimates the joint count probabilities.
 
 
+### Discontinuity in identification when pool sizes become equal
+
+Consider all two-pool designs with a fixed total of 50 individuals per location, retaining the beta population above ($p=1\%$, $\rho=0.1$). The figure shows the sharp lower and upper prevalence bounds for $(s,50-s)$, for integer $s=1,\ldots,25$. The beta distribution is used only to generate the population moments; the bounds themselves allow any mixing distribution on $[0,1]$ reproducing those moments.
+
+```{r two-pool-split-identification, fig.width=7, fig.height=4.5, fig.cap="Sharp distribution-free prevalence bounds for two pools containing a total of 50 individuals per location. The population has beta-distributed location prevalence (mean 1%, ICC 0.1). The equal-size design is shown separately; open circles show the limits from unequal sizes under a continuous extension of the exponents."}
+# Bounds in percent, from the principal-representation moment equations.
+# The moments used are exp(lbeta(8.91 + r, 0.09) - lbeta(8.91, 0.09)).
+split <- 1:25
+lower <- c(1, .982766616, .967703544, .954436617, .942680704,
+           .932214084, .922861391, .914481914, .906961363, .900205950,
+           .894138033, .888692888, .883816241, .879462399, .875592781,
+           .872174783, .869180878, .866587900, .864376481, .862530598,
+           .861037221, .859886032, .859069210, .858581279, .718889328)
+upper <- c(1, 1.320039009, 1.599505311, 1.845518975, 2.063468017,
+           2.257517948, 2.430947472, 2.586376697, 2.725926477, 2.851332282,
+           2.964027223, 3.065203645, 3.155859547, 3.236834013, 3.308834587,
+           3.372458617, 3.428210023, 3.476512559, 3.517720321, 3.552126078,
+           3.579967857, 3.601434077, 3.616667491, 3.625768086, 7.274569482)
+limit <- c(.858418993, 3.628795081)
+cols <- c("#287BB5", "#C77931")
+op <- par(mar = c(4.5, 4.5, 1, 1))
+plot(split, lower, type = "n", ylim = c(0, 8), xaxt = "n",
+     xlab = "Size of smaller pool (s)", ylab = "Overall prevalence (%)",
+     las = 1)
+axis(1, at = c(1, 5, 10, 15, 20, 25))
+abline(h = 0:8, col = "grey92")
+polygon(c(1:24, 25, 25, 24:1),
+        c(lower[1:24], limit[1], limit[2], rev(upper[1:24])),
+        col = adjustcolor(cols[1], alpha.f = .10), border = NA)
+abline(h = 1, lty = 2, col = "grey40")
+for (j in 1:2) {
+  z <- if (j == 1) lower else upper
+  lines(1:24, z[1:24], col = cols[j], lwd = 2)
+  points(1:24, z[1:24], col = cols[j], pch = 16, cex = .6)
+  segments(24, z[24], 25, limit[j], col = cols[j], lty = 3, lwd = 2)
+}
+segments(25, lower[25], 25, upper[25], col = "grey70", lwd = 2)
+points(c(25, 25), limit, pch = 21, bg = "white", col = cols, lwd = 1.5)
+points(c(25, 25), c(lower[25], upper[25]), pch = 16, col = cols, cex = 1.1)
+legend("topleft", c("Lower bound", "Upper bound", "True prevalence",
+                    "Limit from unequal sizes"),
+       col = c(cols, "grey40", "grey40"), lty = c(1, 1, 2, NA),
+       pch = c(16, 16, NA, 1), bty = "n", cex = .85)
+par(op)
+```
+
+At $s=1$ one pool is an individual test, so mean prevalence is identified exactly. For the unequal splits in this example the interval widens as the two sizes become closer. However, the change at equality is much greater than the changes between neighbouring unequal splits: the interval for $(24,26)$ is approximately $[0.8586\%,3.6258\%]$, of width 2.7672 percentage points, whereas that for $(25,25)$ is $[0.7189\%,7.2746\%]$, of width 6.5557 percentage points. The latter is about 2.37 times as wide. This is not a numerical singularity in computing the quadrature rules: the two designs impose different numbers of independent moment constraints.
+
+For reproducibility, for an unequal split $(s,t)$ the lower prevalence bound was computed using two interior nodes $l<h$ and weight $w=(m_s-l^s)/(h^s-l^s)$ at $h$, solving $(1-w)l^r+wh^r=m_r$ for $r=t,s+t$. The upper prevalence bound was computed using nodes $0,z,1$, with $z$ solving
+$
+\frac{z^t-z^{s+t}}{z^s-z^t}=\frac{m_t-m_{s+t}}{m_s-m_t}.
+$
+The weights at $z$ and $1$ are respectively $(m_s-m_t)/(z^s-z^t)$ and $m_s-z^s(m_s-m_t)/(z^s-z^t)$. The remaining weight is at zero. For the equal split the two-moment formulas above apply. Independent grid-based linear programmes with 12,001 nodes also reproduce the bounds for $(24,26)$ and $(25,25)$ to within $10^{-5}$ percentage points.
+
+**Theorem (Limit of sharp bounds as two pool sizes coalesce).** Let the true distribution of $X_j=1-P_j$ have full support on $[0,1]$, let $s>1$, and write $M(r)=\mathbb E(X_j^r)$. Extend the moment problem mathematically to positive real exponents (not to actual fractional pool sizes). For $0<\varepsilon<s-1$, let $[L_\varepsilon,U_\varepsilon]$ be the sharp prevalence interval given the moments at $s-\varepsilon$, $s+\varepsilon$ and $2s$. Let $[L_0,U_0]$ be the sharp interval given only $M(s)$ and $M(2s)$, and let $[L_*,U_*]$ be the sharp interval given
+$
+M(s),\qquad M'(s)=\mathbb E(X_j^s\log X_j),\qquad M(2s).
+$
+Then
+$
+\boxed{
+\lim_{\varepsilon\downarrow0}L_\varepsilon=L_*,
+\qquad
+\lim_{\varepsilon\downarrow0}U_\varepsilon=U_*,
+\qquad
+L_0<L_*\leq U_*<U_0.
+}
+$
+In particular, the width has a strictly positive jump at equality under these assumptions.
+
+**Proof.** For every $\varepsilon>0$ the first two identified moment functions can be replaced by their average and symmetric divided difference,
+$
+A_\varepsilon(x)=\frac{x^{s+\varepsilon}+x^{s-\varepsilon}}2,
+\qquad
+D_\varepsilon(x)=\frac{x^{s+\varepsilon}-x^{s-\varepsilon}}{2\varepsilon}.
+$
+This is an invertible linear transformation of the two functions, and hence leaves the compatible mixing distributions unchanged. The two functions converge uniformly on $[0,1]$ to $x^s$ and $x^s\log x$, respectively, with the logarithmic expression defined to be zero at zero. Indeed, for exponents in a fixed compact neighbourhood of $s$ contained in $(1,\infty)$, the functions $x^r(\log x)^k$ for $k=0,1,2$ extend continuously to zero and are uniformly bounded. Taylor's theorem in the exponent gives the asserted uniform convergence. Consequently the limiting identified quantities are $M(s)$, $M'(s)$ and $M(2s)$, not simply $M(s)$ and $M(2s)$.
+
+The limiting system
+$
+1,\ x^s,\ x^s\log x,\ x^{2s}
+$
+and its augmentation by $x$ are Chebyshev systems on $[0,1]$. To see this, set $y=\log x$ for $x>0$. The resulting functions are exponential polynomials with real exponents, including $e^{sy}$ and $ye^{sy}$ from a repeated exponent. The classical zero-count property for exponential polynomials with real characteristic roots, counted with multiplicities, gives the Chebyshev property on $(0,1]$ (Karlin and Studden, 1966; Aldaz, Kounchev and Render, 2009). If zero is a root on $[0,1]$, the constant coefficient vanishes and the remaining exponential-polynomial space has dimension one less, giving the required zero count including zero. The augmented system has the same orientation as for $\varepsilon>0$: the average/divided-difference transformation has positive determinant $1/(2\varepsilon)$, and the limiting Chebyshev determinant is nonzero. Thus the lower prevalence extremiser in the limiting problem has two interior nodes, and the upper extremiser has both endpoints and one interior node.
+
+Full support ensures that the true moment vector is interior in each of these moment spaces: a supporting hyperplane through that vector would define a nonzero, nonnegative linear combination of the moment functions with expectation zero, impossible under full support. The principal representations are therefore unique with the stated support patterns and positive weights.
+
+Consider any sequence $\varepsilon_n\downarrow0$ and the lower principal representations for those designs. Compactness of probability measures on $[0,1]$ gives a weakly convergent subsequence. By uniform convergence of the moment functions, its limit matches the confluent moments. It has at most two nodes, since the original measures each have two nodes. If a node becomes an endpoint, two nodes merge or a weight vanishes, its index is less than two, contradicting interiority of the limiting moment vector. Hence it has exactly two interior nodes and is the unique lower principal representation for the confluent system. Similarly, a limit of upper principal representations is supported on the endpoints and at most one interior node; loss of any of those nodes would again contradict interiority. This identifies every subsequential limit, so both sequences of principal representations converge to their respective limiting representations. Continuity of $\int(1-x)\,d\xi(x)$ gives convergence of the sharp prevalence endpoints.
+
+Finally the confluent moment class is contained in the equal-size moment class. For the latter the sharp lower and upper prevalence extremisers each have one interior node and exactly one endpoint. Their support patterns differ from both respective confluent extremisers, which have index two rather than $3/2$. If either confluent bound equalled the corresponding equal-size bound, uniqueness of the equal-size extremiser would require the measures to be identical, a contradiction. Both inequalities are therefore strict. $\square$
+
+In the beta example,
+$
+M'(s)=M(s)\{\psi(8.91+s)-\psi(9+s)\},
+$
+where $\psi$ is the digamma function. Solving the principal-representation equations directly for this confluent system at $s=25$ gives $[L_*,U_*]\approx[0.858419\%,3.628795\%]$, of width 2.770376 percentage points. The limiting interval (open circles in the figure) is thus close to the interval for $(24,26)$ and far narrower than that for $(25,25)$.
+
+**Relationship to previous work.** The repeated-exponent construction is a classical exponential-polynomial Chebyshev-system result (Karlin and Studden, 1966; see also Aldaz, Kounchev and Render, 2009, on spaces generated by exponential polynomials with repeated characteristic roots). Wood (1999, Sections 2 and 4, and Example 2 in Section 6) establishes the moment-space geometry of binomial mixtures and illustrates sharp ranges of posterior means over observationally equivalent mixing distributions. This is closely related to the present identification argument, but his common-trial-size binomial-mixture setting does not establish the above coalescing-pool-size discontinuity. The specific jump theorem here is an application of classical moment-space theory to the mixed-pool design, rather than a result attributed to Wood.
+
+**Finite-sample interpretation.** The discontinuity concerns exact population moments, not precision in a finite survey. If $\widehat M(s-\varepsilon)$ and $\widehat M(s+\varepsilon)$ are the marginal proportions of negative pools at $w$ independent locations, the variance of their difference divided by $2\varepsilon$ is the variance of the difference of the paired negative-pool indicators divided by $4w\varepsilon^2$. Under conditional independence and a nondegenerate population with interior prevalence, that indicator-difference variance approaches $2\mathbb E[X_j^s(1-X_j^s)]>0$ as $\varepsilon\downarrow0$ in the mathematical extension. Thus the variance is of order $1/(w\varepsilon^2)$. The extra moment may be difficult to estimate accurately when pool sizes are very similar, despite its substantial value for structural identification. The population-level figure alone cannot establish which allocation gives the narrowest finite-survey confidence interval.
+
+
 ## Maximum likelihood estimation of the sharp prevalence bounds
 
 Suppose we have sampled $w$ independent locations. The population probabilities $\boldsymbol\pi$ in the identification theorems are now unknown. The targets are the two numbers $p_{\min}(\boldsymbol\pi)$ and $p_{\max}(\boldsymbol\pi)$. To estimate them, we fit a count distribution that could have arisen under the sampling model and then evaluate both bounds at this one fit.
@@ -1307,6 +1408,8 @@ A positive value gives an explicit change that improves the fit. Conversely, if 
 - D'Haultfœuille, X., and Rathelot, R. (2017). Measuring segregation on small units: A partial identification analysis. *Quantitative Economics*, **8**(1), 39–73. https://doi.org/10.3982/QE501 (especially Sections 2.3 and 3.1 on principal representations and constrained maximum likelihood).
 - Karlin, S., and Studden, W. J. (1966). *Tchebycheff Systems: With Applications in Analysis and Statistics*. Interscience Publishers, New York (especially pp. 55--56 on principal representations).
 - Gautschi, W. (2004). *Orthogonal Polynomials: Computation and Approximation*. Oxford University Press (especially Section 1.4.2 on Gauss, Gauss--Radau, and Gauss--Lobatto quadrature). https://doi.org/10.1093/oso/9780198506720.001.0001
+- Aldaz, J. M., Kounchev, O., and Render, H. (2009). Bernstein operators for exponential polynomials. *Constructive Approximation*, **29**, 345–367. https://arxiv.org/abs/0805.1618
+
 - Pachón, R., and Trefethen, L. N. (2009). Barycentric-Remez algorithms for best polynomial approximation in the chebfun system. *BIT Numerical Mathematics*, **49**, 721–741. https://doi.org/10.1007/s10543-009-0240-1
 - Krein, M. G., and Nudelman, A. A. (1977). *The Markov Moment Problem and Extremal Problems*. American Mathematical Society, Translations of Mathematical Monographs, Vol. 50. https://doi.org/10.1090/mmono/050
 - Huybrechs, D. (2022). On the computation of Gaussian quadrature rules for Chebyshev sets of linearly independent functions. *SIAM Journal on Numerical Analysis*, **60**(3), 1168–1192. https://doi.org/10.1137/21M1456935 (especially Sections 2--3).
