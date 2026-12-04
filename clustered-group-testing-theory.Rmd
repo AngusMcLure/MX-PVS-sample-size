@@ -1204,31 +1204,51 @@ upper <- c(1, 1.320039009, 1.599505311, 1.845518975, 2.063468017,
            3.372458617, 3.428210023, 3.476512559, 3.517720321, 3.552126078,
            3.579967857, 3.601434077, 3.616667491, 3.625768086, 7.274569482)
 limit <- c(.858418993, 3.628795081)
-cols <- c("#287BB5", "#C77931")
-op <- par(mar = c(4.5, 4.5, 1, 1))
-plot(split, lower, type = "n", ylim = c(0, 8), xaxt = "n",
-     xlab = "Size of smaller pool (s)", ylab = "Overall prevalence (%)",
-     las = 1)
-axis(1, at = c(1, 5, 10, 15, 20, 25))
-abline(h = 0:8, col = "grey92")
-polygon(c(1:24, 25, 25, 24:1),
-        c(lower[1:24], limit[1], limit[2], rev(upper[1:24])),
-        col = adjustcolor(cols[1], alpha.f = .10), border = NA)
-abline(h = 1, lty = 2, col = "grey40")
-for (j in 1:2) {
-  z <- if (j == 1) lower else upper
-  lines(1:24, z[1:24], col = cols[j], lwd = 2)
-  points(1:24, z[1:24], col = cols[j], pch = 16, cex = .6)
-  segments(24, z[24], 25, limit[j], col = cols[j], lty = 3, lwd = 2)
+library(ggplot2)
+split_data <- data.frame(s = split, lower = lower, upper = upper)
+split_unequal <- subset(split_data, s < 25)
+split_limit <- data.frame(s = 25, lower = limit[1], upper = limit[2])
+split_equal <- subset(split_data, s == 25)
+split_colours <- c("Lower bound" = "#287BB5", "Upper bound" = "#C77931",
+                   "True prevalence" = "grey35")
+split_long <- function(d) {
+  rbind(data.frame(s = d$s, bound = d$lower, series = "Lower bound"),
+        data.frame(s = d$s, bound = d$upper, series = "Upper bound"))
 }
-segments(25, lower[25], 25, upper[25], col = "grey70", lwd = 2)
-points(c(25, 25), limit, pch = 21, bg = "white", col = cols, lwd = 1.5)
-points(c(25, 25), c(lower[25], upper[25]), pch = 16, col = cols, cex = 1.1)
-legend("topleft", c("Lower bound", "Upper bound", "True prevalence",
-                    "Limit from unequal sizes"),
-       col = c(cols, "grey40", "grey40"), lty = c(1, 1, 2, NA),
-       pch = c(16, 16, NA, 1), bty = "n", cex = .85)
-par(op)
+ggplot(split_unequal, aes(x = s)) +
+  geom_ribbon(data = rbind(split_unequal, split_limit),
+              aes(ymin = lower, ymax = upper),
+              fill = "#287BB5", alpha = .10) +
+  geom_hline(aes(yintercept = 1, colour = "True prevalence"),
+             linetype = "dashed") +
+  geom_line(data = split_long(split_unequal),
+            aes(y = bound, colour = series), linewidth = .8) +
+  geom_point(data = split_long(split_unequal),
+             aes(y = bound, colour = series), size = 1.6) +
+  geom_line(data = split_long(rbind(tail(split_unequal, 1), split_limit)),
+            aes(y = bound, colour = series), linetype = "dotted",
+            linewidth = .8) +
+  geom_linerange(data = split_equal, aes(ymin = lower, ymax = upper),
+                 colour = "grey70", linewidth = 1.2) +
+  geom_point(data = split_long(split_equal),
+             aes(y = bound, colour = series, shape = "Equal-sized pools"),
+             size = 3) +
+  geom_point(data = split_long(split_limit),
+             aes(y = bound, colour = series, shape = "Limit from unequal sizes"),
+             size = 3, fill = "white", stroke = 1) +
+  scale_colour_manual(NULL, values = split_colours,
+                      breaks = names(split_colours)) +
+  scale_shape_manual(NULL, values = c("Equal-sized pools" = 16,
+                                      "Limit from unequal sizes" = 21)) +
+  scale_x_continuous(breaks = c(1, 5, 10, 15, 20, 25)) +
+  scale_y_continuous(breaks = 0:8) +
+  coord_cartesian(ylim = c(0, 8)) +
+  labs(x = "Size of smaller pool (s)", y = "Overall prevalence (%)") +
+  guides(colour = guide_legend(order = 1),
+         shape = guide_legend(order = 2)) +
+  theme_bw() +
+  theme(panel.grid.minor = element_blank(), legend.position = "bottom",
+        legend.box = "vertical")
 ```
 
 At $s=1$ one pool is an individual test, so mean prevalence is identified exactly. For the unequal splits in this example the interval widens as the two sizes become closer. However, the change at equality is much greater than the changes between neighbouring unequal splits: the interval for $(24,26)$ is approximately $[0.8586\%,3.6258\%]$, of width 2.7672 percentage points, whereas that for $(25,25)$ is $[0.7189\%,7.2746\%]$, of width 6.5557 percentage points. The latter is about 2.37 times as wide. This is not a numerical singularity in computing the quadrature rules: the two designs impose different numbers of independent moment constraints.
@@ -1348,33 +1368,47 @@ cap_bounds <- function(b, s, moments) {
   hi[ok] <- (1-w)*f(a)+w*b[ok]
   data.frame(b=b,lo=lo,hi=hi)
 }
-cap_plot <- function(d, ylim, main, true_cap=NULL, chord=FALSE) {
-  cols <- c("#287BB5","#C77931")
-  plot(100*d$b,100*d$hi,type="n",ylim=ylim,xlim=c(10,100),
-       xlab="Assumed maximum location prevalence (%)",
-       ylab="Overall prevalence (%)",main=main,las=1,cex.main=.92)
-  abline(h=axTicks(2),col="grey92")
-  ok <- is.finite(d$lo)&is.finite(d$hi)
-  polygon(100*c(d$b[ok],rev(d$b[ok])),
-          100*c(d$lo[ok],rev(d$hi[ok])),
-          col=adjustcolor(cols[1],alpha.f=.10),border=NA)
-  if (!is.null(true_cap)) abline(v=100*true_cap,col="grey45",lty=3)
-  abline(h=1,col="grey35",lty=2)
-  lines(100*d$b,100*d$lo,col=cols[1],lwd=2)
-  lines(100*d$b,100*d$hi,col=cols[2],lwd=2)
-  labs <- c("Lower bound","Upper bound","True prevalence")
-  lc <- c(cols,"grey35"); lt <- c(1,1,2)
-  if (!is.null(true_cap)) {
-    labs <- c(labs,"True support limit")
-    lc <- c(lc,"grey45"); lt <- c(lt,3)
+cap_plot <- function(d, ylim, support_limits = NULL, chord = NULL) {
+  cols <- c("Lower bound" = "#287BB5", "Upper bound" = "#C77931",
+            "True prevalence" = "grey35", "True support limit" = "grey45",
+            "Linear interpolation" = "#C77931")
+  types <- c("Lower bound" = "solid", "Upper bound" = "solid",
+             "True prevalence" = "dashed", "True support limit" = "dotted",
+             "Linear interpolation" = "dotted")
+  g <- ggplot(d, aes(x = 100*b)) +
+    geom_ribbon(aes(ymin = 100*lo, ymax = 100*hi),
+                fill = "#287BB5", alpha = .10, na.rm = TRUE) +
+    geom_hline(aes(yintercept = 1, colour = "True prevalence",
+                   linetype = "True prevalence")) +
+    geom_line(aes(y = 100*lo, colour = "Lower bound",
+                  linetype = "Lower bound"), linewidth = .8, na.rm = TRUE) +
+    geom_line(aes(y = 100*hi, colour = "Upper bound",
+                  linetype = "Upper bound"), linewidth = .8, na.rm = TRUE)
+  keys <- c("Lower bound", "Upper bound", "True prevalence")
+  if (!is.null(support_limits)) {
+    g <- g + geom_vline(data = support_limits,
+                        aes(xintercept = 100*true_cap,
+                            colour = "True support limit",
+                            linetype = "True support limit"))
+    keys <- c(keys, "True support limit")
   }
-  if (chord) {
-    ends <- range(which(ok))
-    lines(100*d$b[ends],100*d$hi[ends],col=cols[2],lty=3,lwd=1.5)
-    labs <- c(labs,"Linear interpolation")
-    lc <- c(lc,cols[2]); lt <- c(lt,3)
+  if (!is.null(chord)) {
+    g <- g + geom_line(data = chord,
+                       aes(y = 100*hi, colour = "Linear interpolation",
+                           linetype = "Linear interpolation"),
+                       linewidth = .8)
+    keys <- c(keys, "Linear interpolation")
   }
-  legend("topleft",labs,col=lc,lty=lt,bty="n",cex=.76)
+  g +
+    scale_colour_manual(NULL, values = cols, breaks = keys) +
+    scale_linetype_manual(NULL, values = types, breaks = keys) +
+    scale_x_continuous(breaks = seq(10, 100, by = 15)) +
+    coord_cartesian(xlim = c(10, 100), ylim = ylim) +
+    labs(x = "Assumed maximum location prevalence (%)",
+         y = "Overall prevalence (%)") +
+    theme_bw() +
+    theme(panel.grid.minor = element_blank(), legend.position = "bottom",
+          legend.box = "vertical")
 }
 cap_grid <- seq(.055,1,length.out=901)
 cap_standard <- cap_bounds(cap_grid,25,cap_moments(25))
@@ -1386,10 +1420,16 @@ stopifnot(abs(cap_standard$lo[1]-.00718889328)<1e-9,
 ```
 
 ```{r restricted-prevalence-examples, fig.width=9, fig.height=4.5, out.width="100%", fig.cap="Sharp prevalence intervals for two pools of size 25 under varying assumed prevalence caps. Both true populations have mean 1% and ICC 0.1. The dotted vertical line indicates the genuine support limit of 20% in the right panel. The support assumption is incorrect to the left of this line, and for all caps below 100% in the left panel."}
-op <- par(mfrow=c(1,2),mar=c(4.6,4.3,2.5,.8))
-cap_plot(cap_standard,c(0,8),"(A) Standard beta: support [0,1]")
-cap_plot(cap_scaled,c(0,8),"(B) Rescaled beta: support [0,0.2]",true_cap=.2)
-par(op)
+cap_panels <- c("(A) Standard beta: support [0,1]",
+                "(B) Rescaled beta: support [0,0.2]")
+cap_examples <- rbind(transform(cap_standard, population = cap_panels[1]),
+                      transform(cap_scaled, population = cap_panels[2]))
+cap_examples$population <- factor(cap_examples$population, levels = cap_panels)
+cap_support <- data.frame(population = factor(cap_panels[2], levels = cap_panels),
+                          true_cap = .2)
+cap_plot(cap_examples, c(0, 8), support_limits = cap_support) +
+  facet_wrap(~population, nrow = 1) +
+  theme(strip.background = element_blank())
 ```
 
 In the standard beta example the unrestricted interval is $[0.7189\%,7.2746\%]$, while a cap of $b=0.2$ narrows it to $[0.7189\%,1.6142\%]$. However, the standard beta distribution has positive density throughout $(0,1)$, so every cap $b<1$ is counterfactual. At $b=0.1$ the upper bound is approximately $0.9900\%$, excluding the true prevalence of 1%. In fact the interval excludes the true mean for $b<0.1019$ approximately, even though the moments remain feasible down to $b\approx0.0388$.
@@ -1406,10 +1446,11 @@ where $w_1$ denotes the weight at the right endpoint in the unrestricted upper r
 The relationship is not exactly linear. Retaining the standard beta population but using two pools of size five illustrates more pronounced curvature.
 
 ```{r restricted-prevalence-nonlinearity, fig.width=7, fig.height=4.5, fig.cap="Sharp prevalence intervals for two pools of size five under the standard beta population (mean 1%, ICC 0.1). The dotted orange line joins the upper bounds at assumed caps of 10% and 100%, showing the departure from linearity."}
-cap_small <- cap_bounds(cap_grid,5,cap_moments(5))
-op <- par(mar=c(4.6,4.3,2.5,.8))
-cap_plot(cap_small,c(.9,2),"Two pools of size five",chord=TRUE)
-par(op)
+cap_small_moments <- cap_moments(5)
+cap_small <- cap_bounds(cap_grid, 5, cap_small_moments)
+cap_chord <- cap_bounds(c(.1, 1), 5, cap_small_moments)
+cap_plot(cap_small, c(.9, 2), chord = cap_chord) +
+  labs(title = "Two pools of size five")
 ```
 
 At $b=0.5$ the upper bound is $1.2582\%$, compared with $1.3769\%$ from straight-line interpolation between the values at $b=0.1$ and $b=1$. The corresponding interval widths are 0.2968 and 0.4155 percentage points, respectively, a difference of about 29% relative to the interpolated width. Smaller pools remain sensitive to changes in high local prevalence over a wider range of $b$, so the endpoint weight and interior node cannot be treated as constant. Near-linearity in the larger-pool example is therefore a consequence of pool-positive probability saturation, not a general property of the sharp bounds.
