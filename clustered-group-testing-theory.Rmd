@@ -27,7 +27,7 @@ knitr::opts_chunk$set(
 
 This note develops likelihood theory for group testing when pools are collected in clusters, such as multiple mosquito pools collected at each trapping location. We first consider iid location-specific prevalences drawn from an arbitrary non-degenerate distribution on $[0,1]$. This general formulation establishes the asymptotic behaviour of the naive independent-pool estimator, including results for unequal pool sizes, without assuming a particular mixing distribution. We then specialise the asymptotic-bias results to beta mixing, for which exact moment expressions and rare-prevalence approximations are available.
 
-Next, we develop sharp distribution-free partial-identification bounds for marginal prevalence from the limiting distribution of positive-pool counts at each location. Finally, we introduce logit-normal mixing as an alternative for the subsequent location-level likelihood, sufficiency, monotone-likelihood-ratio and fixed-ICC analyses.
+Next, we develop sharp distribution-free partial-identification bounds for marginal prevalence from the limiting distribution of positive-pool counts at each location. For a finite survey we then estimate the two endpoints by maximum likelihood. The equal-size case uses classical binomial-mixture results. With several sizes at each location, the joint count likelihood changes which empirical moments can be retained. Finally, we introduce logit-normal mixing as an alternative for the subsequent location-level likelihood, sufficiency, monotone-likelihood-ratio and fixed-ICC analyses.
 
 The basic sampling model uses the same number of pools at each independent location. The general mixed-pool-size theorem additionally allows several pool sizes per location, provided the design is identical across locations and independent of location prevalence.
 
@@ -793,89 +793,61 @@ where $\xi$ denotes a candidate mixing distribution of $Q_j$. Since $f_s$ is not
 
 ## Sharp distribution-free identification bounds
 
-**Theorem (Sharp identification interval for marginal prevalence).** For a feasible vector of count probabilities $\boldsymbol\pi$, let
+For a feasible vector of count probabilities $\boldsymbol\pi$, write
 $$
 \mathcal M_v(\boldsymbol\pi)
 =\left\{\xi\text{ a probability measure on }[0,1]:
 \int_0^1q^k\,d\xi(q)=m_k,\quad k=0,\ldots,v\right\},
 $$
-with $m_k$ as identified above. Then the sharp identified set for prevalence is
+where $m_0=1$ and the remaining moments are obtained from $\boldsymbol\pi$ as above.
+
+**Theorem (Sharp identification interval for marginal prevalence).** The sharp identified set is the closed interval $[p_{\min}(\boldsymbol\pi),p_{\max}(\boldsymbol\pi)]$, with endpoints
 $$
-p_{\min}(\boldsymbol\pi)\leq p\leq p_{\max}(\boldsymbol\pi),
+p_{\min}(\boldsymbol\pi)=\min_{\xi\in\mathcal M_v(\boldsymbol\pi)}\int_0^1 f_s(q)\,d\xi(q),
+\qquad
+p_{\max}(\boldsymbol\pi)=\max_{\xi\in\mathcal M_v(\boldsymbol\pi)}\int_0^1 f_s(q)\,d\xi(q).
 $$
-where
-$$
-\begin{aligned}
-p_{\min}(\boldsymbol\pi)
-&=\min_{\xi\in\mathcal M_v(\boldsymbol\pi)}
-  \int_0^1 f_s(q)\,d\xi(q),\\
-p_{\max}(\boldsymbol\pi)
-&=\max_{\xi\in\mathcal M_v(\boldsymbol\pi)}
-  \int_0^1 f_s(q)\,d\xi(q).
-\end{aligned}
-$$
-Both endpoints are attained by discrete distributions with at most $\lfloor(v+3)/2\rfloor$ support points, as follows from the principal-representation theorem discussed below. They also have the dual *polynomial-envelope* representations
-$$
-\begin{aligned}
-p_{\min}(\boldsymbol\pi)
-&=\sup_{\substack{\deg h\leq v\\h(q)\leq f_s(q)\;\forall q\in[0,1]}}
-  \sum_{k=0}^v h_km_k,\\
-p_{\max}(\boldsymbol\pi)
-&=\inf_{\substack{\deg h\leq v\\h(q)\geq f_s(q)\;\forall q\in[0,1]}}
-  \sum_{k=0}^v h_km_k,
-\end{aligned}
-\qquad h(q)=\sum_{k=0}^v h_kq^k.
-$$
-
-**Proof.** The binomial-mixture moment correspondence just established, as discussed by Wood (1999), shows that $\mathcal M_v(\boldsymbol\pi)$ contains **exactly** the mixing distributions compatible with the observation law. Every such $\xi$ defines a valid distribution of $P_j=f_s(Q_j)$, so there are no further restrictions on the target functional.
-
-The set $\mathcal M_v(\boldsymbol\pi)$ is compact and convex in the weak topology. Since $f_s$ is continuous, its integrals over this set attain their extrema, and convexity makes every intermediate value attainable. This proves that the interval is sharp. More sharply than the general $v+1$-atom bound from extreme-point theory (Winkler, 1988), the Markov--Krein principal-representation theorem (Karlin and Studden, 1966; Krein and Nudelman, 1977) supplies extremisers with $n+1$ support points for both bounds if $v=2n$, and with $n+1$ and $n+2$ support points for the lower and upper bounds, respectively, if $v=2n+1$. Thus neither extremiser requires more than $\lfloor(v+3)/2\rfloor$ atoms. For $s=1$, prevalence is already identified by $m_1$, and these same moment-matching representations also attain the common bound. The displayed polynomial-envelope equalities follow from **generalised moment-problem duality**, as developed by Krein and Nudelman (1977, chapter *The abstract $L$-problem, duality principle, and some applications*). $\square$
-
-**Remark.** The set of compatible mixing distributions, $\mathcal M_v(\boldsymbol\pi)$, may be a singleton for particular moment vectors, but need not be for general fixed finite $v$. In particular, if for each location either every pool is positive or every pool is negative — i.e. $\boldsymbol\pi = (1-p,0,\dots,0, p)$ — then the $\mathcal M_v(\boldsymbol\pi)$ consists only of the discrete distribution $(1-p)\delta_0 + p\delta_1$ and in this case the bounds on $p$ are equalities. In the general case the bounds capture ambiguity that remains even after infinitely many independent locations are sampled.
-
-
-## Constructive sharp bounds for arbitrary $v$
-
-The bounds in the preceding theorem can be evaluated without optimisation over probability measures. By the Markov–Krein theorem, the extremisers for $f_s(q)=1-(1-q)^{1/s}$ are the *lower and upper principal representations* of the identified moment vector $m_0,\ldots,m_v$ (Karlin and Studden, 1966, pp. 55--56; Krein and Nudelman, 1977). Their computation is a standard moment-based Gauss, Gauss–Radau, or Gauss–Lobatto quadrature problem; see Gautschi (2004, Section 1.4.2) and D'Haultfœuille and Rathelot (2017, Section 2.3), the latter of which applies this construction to sharp identification bounds in a binomial-mixture model.
-
-**Corollary (Constructive sharp prevalence bounds for any $v$).** Assume $s>1$ and that $(m_0,\ldots,m_v)$ is an interior point of the feasible moment space on $[0,1]$. Let the lower and upper principal representations be
+For $s>1$ and a moment vector in the relative interior of the feasible moment space, let
 $$
 \xi^-=\sum_{i=1}^{N_-}w_i^-\delta_{x_i^-},
 \qquad
-\xi^+=\sum_{i=1}^{N_+}w_i^+\delta_{x_i^+},
+\xi^+=\sum_{i=1}^{N_+}w_i^+\delta_{x_i^+}
 $$
-where $\delta_x$ denotes unit mass at $x$ and the positive weights and nodes reproduce the moments $m_0,\ldots,m_v$. Then the sharp bounds are
+denote its lower and upper principal representations, respectively. Here $\delta_x$ denotes unit mass at $x$. Each representation is uniquely determined by the support pattern below and by the requirement that its positive weights reproduce $m_0,\ldots,m_v$. The sharp bounds are
 $$
 p_{\min}(\boldsymbol\pi)=\sum_{i=1}^{N_-}w_i^-f_s(x_i^-),
 \qquad
 p_{\max}(\boldsymbol\pi)=\sum_{i=1}^{N_+}w_i^+f_s(x_i^+).
 $$
-The weights $(w_i^-, w_i^+)$ and the nodes $(x_i^-, x_i^+)$ of these principal representations depend on the observed moments only, not on the function $f_s$ being evaluated. Their nodes follow the following standard support patterns:
 
 | Available moments | Lower principal representation $\xi^-$ | Upper principal representation $\xi^+$ |
 |:--|:--|:--|
 | $v=2n-1$ (odd) | $n$ interior nodes (Gauss) | Endpoints $0,1$ and $n-1$ interior nodes (Gauss–Lobatto) |
 | $v=2n$ (even) | Endpoint $0$ and $n$ interior nodes (left Gauss–Radau) | Endpoint $1$ and $n$ interior nodes (right Gauss–Radau) |
 
-Here interior nodes lie strictly in $(0,1)$; for $v=1$, the upper representation comprises only the two endpoints.
+Each endpoint can be attained with at most $\lfloor(v+3)/2\rfloor$ support points. For a boundary moment vector the compatible distribution is unique and the bounds coincide. For $s=1$ both bounds equal $m_1$ for every feasible moment vector.
 
-**Justification.** The Markov–Krein extremality result applies because $1,q,\ldots,q^v,f_s(q)$ is a positively oriented Chebyshev system. To see this note that a sufficient condition to be a positively oriented Chebyshev systems is that $f_s^{(v+1)}(q) > 0$ for all $q \in (0,1)$. With the substitution  $\alpha=1/s\in(0,1)$ we have
+**Proof.** The binomial-mixture moment correspondence shows that $\mathcal M_v(\boldsymbol\pi)$ contains exactly the mixing distributions compatible with the count law. Each induces a distribution of $P_j=f_s(Q_j)$. The feasible set is weakly compact, and integrating the continuous function $f_s$ over it gives attained extrema. Mixtures of two feasible distributions preserve every identified moment and interpolate linearly between their prevalence values. Hence every value between the extrema is attainable.
+
+To identify the extremisers for $s>1$, first observe that $1,q,\ldots,q^v$ is a positively oriented Chebyshev system on $[0,1]$ by the Vandermonde determinant formula. Appending $f_s$ preserves this orientation. Indeed, writing $\alpha=1/s\in(0,1)$ gives
 $$
 f_s^{(v+1)}(q)
 =\alpha\prod_{j=1}^{v}(j-\alpha)(1-q)^{\alpha-v-1}>0,
 \qquad 0<q<1.
 $$
-The lower and upper principal representations therefore attain, respectively, the minimum and maximum expectation of $f_s$ among all mixing distributions matching the observed moments.
+For any $v+2$ distinct increasing nodes in $[0,1]$, the determinant of the augmented system is the positive Vandermonde determinant times the divided difference of $f_s$ of order $v+1$. By the mean value theorem for divided differences, this last factor equals $f_s^{(v+1)}(c)/(v+1)!$ for some $c$ strictly between the extreme nodes. This argument includes nodes at $0$ or $1$, since $f_s$ is continuous on the closed interval.
 
-**Computation.** Given the moments $m_k$ obtained from the observed location-count probabilities, construct the two quadrature rules specified in the table for the moment functional $L(q^k)=m_k$, $k=0,\ldots,v$. Established moment-to-quadrature algorithms recover the requisite nodes $x_i^{+/-}$ and weights $w_i^{+/-}$, with the endpoint constraints enforced for Radau and Lobatto rules (Gautschi, 2004; D'Haultfœuille and Rathelot, 2017, Section 2.3). Substitution into the finite sums above then yields the sharp bounds. This construction uses only the identified moments: a density for the mixing distribution is neither assumed nor needed. The following subsection gives closed-form expressions for $v\leq3$.
+The Markov–Krein principal-representation theorem now gives the minimum at $\xi^-$ and the maximum at $\xi^+$, with the interior support patterns in the table (Karlin and Studden, 1966, pp. 55--56; Krein and Nudelman, 1977). Counting the nodes gives the stated support bound. On the boundary the moment vector has a unique representation of smaller index, where each interior node counts as one and each endpoint as one half. Its index is less than $(v+1)/2$, so its support also satisfies the bound. Finally, for $s=1$ we have $f_1(q)=q$ and every compatible distribution, including each principal representation, gives $p=m_1$. $\square$
 
-**Boundary cases and numerical stability.** For a boundary moment vector, the compatible mixing distribution is unique and the bounds coincide. At larger $v$, direct inversion of raw-moment matrices used to calculate the weights and nodes can be ill-conditioned. Established algorithms based on orthogonal-polynomial recurrences are preferable, with checks that the reconstructed moments agree with $m_0,\ldots,m_v$, all nodes lie in $[0,1]$, and weights are nonnegative (Gautschi, 2004).
+For example, when $v\geq2$ and the only possible counts are $0$ and $v$, the count law gives $m_1=m_2=\pi_v$. Hence $\mathbb E[Q_j(1-Q_j)]=0$, so the unique mixing distribution is $(1-\pi_v)\delta_0+\pi_v\delta_1$ and $p=\pi_v$.
 
-## Explicit sharp bounds for up to three pools per location
+**Computation.** For an interior moment vector, construct the two quadrature rules in the table for the moment functional $L(q^k)=m_k$. The nodes and weights are determined entirely by those moments. Evaluating $f_s$ at the nodes and summing with the corresponding weights gives the sharp bounds. For moment-to-quadrature algorithms see Gautschi (2004, Section 1.4.2) and, for a binomial-mixture application, D'Haultfœuille and Rathelot (2017, Section 2.3). At larger $v$, direct inversion of raw-moment matrices can be ill-conditioned. Algorithms based on orthogonal-polynomial recurrences are preferable, with checks that the reconstructed moments agree with $m_0,\ldots,m_v$, all nodes lie in $[0,1]$, and weights are nonnegative (Gautschi, 2004).
 
-For $v\leq 2$, the support patterns in the preceding corollary yield closed-form expressions for the sharp bounds. We obtain the quadrature nodes and weights by matching the identified moments; extremality follows directly from the principal-representation theorem.
+## Explicit sharp bounds for one or two pools per location
 
-**One pool per location ($v=1$).** The only nontrivial identified moment is $m_1=\mathbb E(Q_j)=\pi_1$. The lower principal representation is the one-node Gauss rule, $\xi^-=\delta_{m_1}$, i.e. every location has the same (non-zero) prevalence. The upper principal representation is the two-endpoint Gauss–Lobatto rule, i.e. each location either has prevalence of one or zero.  Its weights follow from $w_1^++w_2^+=1$ and $w_2^+=m_1$, giving
+For $v\leq 2$, the support patterns in the preceding theorem yield closed-form expressions for the sharp bounds. We obtain the quadrature nodes and weights by matching the identified moments; extremality follows directly from the principal-representation theorem.
+
+**One pool per location ($v=1$).** The only nontrivial identified moment is $m_1=\mathbb E(Q_j)=\pi_1$. The lower principal representation is the one-node Gauss rule i.e. Trivial moment matching gives $1 = w_1^-, m_1 = x_1^-$, i.e. every location has the same (non-zero) prevalence. The upper principal representation is the two-endpoint Gauss–Lobatto rule, i.e. each location either has prevalence of one or zero.  Its weights follow from $w_1^++w_2^+=1$ and $w_2^+=m_1$. Together we have
 $$
 \xi^-=\delta_{m_1},
 \qquad
@@ -934,7 +906,7 @@ As an illustration, suppose that the *true* mixing distribution is beta, such th
 
 ## How identification improves with more pools per location
 
-Fix a true distribution of $Q_j$ and let $\boldsymbol\pi^{(v)}$ be its count distribution for $v$ pools per location. Observing the law for $v+1$ pools identifies every moment identified by $v$ pools, plus one more. The moment-feasible sets are therefore nested:
+**Theorem (Nested identification intervals and their width).** Fix the pool size $s$ and a distribution of $Q_j$ with marginal prevalence $p=\mathbb E\{f_s(Q_j)\}$. Let $\boldsymbol\pi^{(v)}$ denote the corresponding count distribution for $v$ pools per location. For every $v\geq1$,
 $$
 p_{\min}(\boldsymbol\pi^{(v)})
 \leq p_{\min}(\boldsymbol\pi^{(v+1)})
@@ -942,49 +914,62 @@ p_{\min}(\boldsymbol\pi^{(v)})
 \leq p_{\max}(\boldsymbol\pi^{(v+1)})
 \leq p_{\max}(\boldsymbol\pi^{(v)}).
 $$
-For $s=1$, prevalence is already identified at $v=1$. For fixed $s>1$, the interval shrinks to $p$ as $v\to\infty$, by the classical Weierstrass polynomial approximation theorem.
+Both endpoints converge to $p$ as $v\to\infty$. For $s=1$, both equal $p$ already at $v=1$.
 
-We can also quantify the width. Let
+More precisely, let $E_v(f_s)$ denote the best uniform approximation error on $[0,1]$ by polynomials of degree at most $v$,
 $$
 E_v(f_s)=\inf_{\deg h\leq v}\sup_{q\in[0,1]}|f_s(q)-h(q)|.
 $$
-Any two feasible distributions agree on the integral of every degree-$v$ polynomial; hence, for such a polynomial $h$,
+Then
+$$
+0\leq p_{\max}(\boldsymbol\pi^{(v)})
+-p_{\min}(\boldsymbol\pi^{(v)})
+\leq2E_v(f_s).
+$$
+Equality is attained for some feasible count distribution at each $v$. For each fixed $s\geq2$, the worst-case width satisfies
+$$
+\sup_{\boldsymbol\pi\text{ feasible}}
+\{p_{\max}(\boldsymbol\pi)-p_{\min}(\boldsymbol\pi)\}
+=O(v^{-2/s}),\qquad v\to\infty.
+$$
+
+**Proof.** The count law for $v+1$ pools identifies the same first $v$ moments as the count law for $v$ pools, together with $m_{v+1}$. Its feasible set of mixing distributions is therefore contained in the feasible set for $v$ pools. Taking the minimum and maximum prevalence over these sets gives the nesting inequalities, since the true distribution belongs to both.
+
+Any two feasible distributions $\xi_1$ and $\xi_2$ for the same count law agree on the integral of every polynomial $h$ of degree at most $v$. Thus
 $$
 \left|\int f_s\,d\xi_1-\int f_s\,d\xi_2\right|
 =\left|\int(f_s-h)\,d\xi_1-\int(f_s-h)\,d\xi_2\right|
 \leq2\|f_s-h\|_\infty.
 $$
-Taking the infimum over $h$ yields
-$$
-\boxed{
-0\leq p_{\max}(\boldsymbol\pi^{(v)})
--p_{\min}(\boldsymbol\pi^{(v)})
-\leq2E_v(f_s).
-}
-$$
-The constant is sharp *uniformly over moment vectors*: standard Hahn--Banach duality for uniform approximation produces a signed measure of total-variation norm one, annihilating degree-$v$ polynomials, whose integral of $f_s$ has absolute value $E_v(f_s)$. Because it annihilates constants, its positive and negative parts each have mass $1/2$; normalising them gives two probability distributions with identical first $v$ moments and prevalences differing by $2E_v(f_s)$. We use this classical duality result rather than reproduce its functional-analytic proof.
+Taking $\xi_1$ and $\xi_2$ to be the two extremisers and then taking the infimum over $h$ gives the width bound. Since $f_s$ is continuous on $[0,1]$, the Weierstrass approximation theorem gives $E_v(f_s)\to0$. The nested intervals all contain $p$, so both endpoints converge to $p$. When $s=1$, $f_1(q)=q$ and the first moment alone identifies $p$.
 
-For $s\geq2$, let $\alpha=1/s$. A useful upper rate is
-$$
-\boxed{
-\sup_{\boldsymbol\pi\text{ feasible}}
-\{p_{\max}(\boldsymbol\pi)-p_{\min}(\boldsymbol\pi)\}
-=O(v^{-2/s}),\qquad v\to\infty.
-}
-$$
-Substitute $q=(1+\cos\theta)/2$, so $(1-q)^\alpha=\sin^{2\alpha}(\theta/2)$. Its cosine-series coefficients for $k\geq1$ are
+To see that the width bound is sharp, consider $s>1$ (for $s=1$ the width and approximation error are both zero). By Hahn–Banach duality for uniform approximation, there is a signed measure of total variation norm one that annihilates every polynomial of degree at most $v$ and whose integral of $f_s$ equals $E_v(f_s)$. Since it annihilates constants, its positive and negative parts each have mass $1/2$. Doubling each part gives two probability distributions with the same first $v$ moments and hence the same count law. Their prevalences differ by $2E_v(f_s)$, so this count law attains the bound.
+
+Finally, fix $s\geq2$ and set $\alpha=1/s$. Substitute $q=(1+\cos\theta)/2$, so $(1-q)^\alpha=\sin^{2\alpha}(\theta/2)$ for $0\leq\theta\leq\pi$. Its cosine-series coefficients for $k\geq1$ are
 $$
 a_k=-\frac{2^{1-2\alpha}\Gamma(2\alpha+1)\sin(\pi\alpha)}{\pi}
 \frac{\Gamma(k-\alpha)}{\Gamma(k+\alpha+1)},
 $$
-and therefore $|a_k|=O(k^{-1-2\alpha})$. Truncating the cosine series after $v$ terms gives a polynomial in $q$ of degree $v$ (using the Chebyshev-polynomial identity), with uniform error
+and therefore $|a_k|=O(k^{-1-2\alpha})$. Since $\cos(k\theta)=T_k(2q-1)$, where $T_k$ is the $k$th Chebyshev polynomial, truncating the series at $k=v$ gives a polynomial of degree at most $v$ in $q$. Subtracting this polynomial from one approximates $f_s$ with uniform error
 $$
 O\left(\sum_{k>v}k^{-1-2\alpha}\right)=O(v^{-2\alpha}).
 $$
-Together with the preceding width bound, this proves the stated rate. It is a **worst-case upper bound**, not necessarily the rate for any particular mixing distribution. For large pools, the exponent $2/s$ is small, so distribution-free identification may remain slow even with many pools per location.
+The width bound now gives the asserted rate. $\square$
 
-Increasing $w$ alone improves estimation of the same fixed-$v$ moments but cannot eliminate the identification interval. Finite-sample confidence intervals would additionally need to account for uncertainty in the observed location-count frequencies.
+**Interpretation.** The worst-case width $2E_v(f_s)$ ranges over all feasible count laws. To see how much the count law matters, compare two beta mixing distributions with the same $\rho=0.1$ and pool size $s=25$. At mean prevalence $p=1\%$, $P_j\sim\operatorname{Beta}(0.09,8.91)$, while at $p=50\%$, $P_j\sim\operatorname{Beta}(4.5,4.5)$. For the calculation, if $P_j\sim\operatorname{Beta}(a,b)$, then $\mathbb E[(1-Q_j)^k]=B(a,b+25k)/B(a,b)$, where $B$ is the beta function. These moments for $k=0,\ldots,v$ determine the two principal representations and thus the sharp intervals for prevalence compatible with that law. The worst-case column uses the Remez algorithm for minimax polynomial approximation (Pachón and Trefethen, 2009, Section 2) to evaluate $2E_v(f_{25})$.
 
+| Pools per location $v$ | Sharp interval ($p=1\%$) | Width (pp) | Sharp interval ($p=50\%$) | Width (pp) | Worst-case width $2E_v(f_{25})$ (pp) |
+|--:|--:|--:|--:|--:|--:|
+| 1 | 0.494%–11.639% | 11.15 | 25.426%–99.935% | 74.51 | 83.95 |
+| 2 | 0.719%–7.275% | 6.56 | 25.642%–99.171% | 73.53 | 79.54 |
+| 4 | 0.844%–3.982% | 3.14 | 26.966%–98.624% | 71.66 | 75.28 |
+| 8 | 0.919%–2.412% | 1.49 | 28.416%–97.768% | 69.35 | 71.23 |
+
+The marginal probability that a pool tests positive is 11.64% in the low-prevalence example and 99.935% in the high-prevalence example. As location prevalence increases, $Q_j=1-(1-P_j)^{25}$ approaches one so quickly that locations with substantially different prevalences can have nearly identical pool positivity. Even with the count law known exactly for $v=8$, the high-prevalence example admits marginal prevalences from 28.42% to 97.77%. Its width of 69.35 percentage points is close to the worst-case width of 71.23, whereas the low-prevalence example has width 1.49.
+
+The width need not increase monotonically with prevalence. For $v=1$ the identified width is $m_1-f_{25}(m_1)$, where $m_1$ is the probability of a positive pool. This width peaks at $m_1=1-25^{-25/24}\approx0.965$ and falls to zero at $m_1=1$, since certainty of a positive pool requires $P_j=1$ almost surely under the model.
+
+Increasing the number of locations $w$ at fixed $v$ improves estimation of the same count law. Even with infinitely many locations, the identification widths in the table persist. With finitely many locations, confidence intervals must also account for uncertainty in the observed count frequencies.
 
 ## Identification with multiple pool sizes
 
@@ -1087,6 +1072,70 @@ has orientation $(-1)^d$. By the Markov--Krein principal-representation theorem,
 
 The bounds can likewise be computed from the identified moments by constructing the corresponding *generalised Gaussian quadrature* rules for the Chebyshev system $1,x^{\lambda_1},\ldots,x^{\lambda_d}$. Unlike ordinary quadrature for consecutive polynomial moments, the interior nodes need not be roots of orthogonal polynomials, so the preceding standard Gauss--Radau--Lobatto algorithms do not apply directly. Huybrechs (2022, Sections 2--3) gives a constructive continuation algorithm for generalised Gaussian quadrature for complete Chebyshev systems, based on successive principal and canonical representations. The required inputs here are precisely the basis functions $x^{\lambda_i}$ and their identified moments $m_{\lambda_i}$; the computed nodes and weights must reproduce these moments and obey the support patterns of the theorem. Thus no new quadrature algorithm is needed for the mixed-pool-size identification problem, although numerical stability and boundary moment vectors still require attention.
 
+### How identification improves with smaller pools
+
+THIS SECTION NEEDS LOTS OF IMPROVEMENT:
+
+-  Theorem does too much at once. Suggest proving the much simpler result that for two design exponent sets A and B which have the same number of exponents but differ at exactly one exponent, then the set with the smaller differing exponent, say B, has a narrow interval. Once you have this result you can easily prove as a corrolary that if if B' has n exponents that are less than a matching exponent in A, then by repeated applications of the first theorem B' also has a smaller interval than A. Finally you can then show that if B'' is like B', but has additional exponents, then B'' exponents are nested in B' and therefore B'' interval is within A interval
+
+-  Theorem needs a figure visualing what the $H(x)$, $\widetilde H(x)$ and related polynomial arguments are doing. This bit is entirely unintelligible currently.
+
+-  Theorem needs more signposting. i.e. Each paragraph should start with. Now we want to show that X which will let us do Y. Then prove X. Currently it's impossible to tell where the proof is going and why new polynomials are introduced until long after.
+
+-  Proof needs to make sure that no existing material is re-derived. If there are standard result from an existing paper, simply state the result that is being used with a citation then show its implications for ours.
+
+Fix the population distribution of $X_j=1-P_j$, with marginal prevalence $p=1-\mathbb E(X_j)$. For any design with exponent set $\mathcal A$, let $p_{\min}^{\mathcal A}$ and $p_{\max}^{\mathcal A}$ be the sharp lower and upper bounds on $p$ from the joint count law generated by this population under that design.
+
+**Theorem (Comparison of designs by their identified exponents).** Let the original and proposed designs identify the positive exponents
+$$
+\lambda_1<\cdots<\lambda_d
+\qquad\text{and}\qquad
+\gamma_1<\cdots<\gamma_e,
+$$
+respectively, with exponent sets $\mathcal A$ and $\mathcal B$ including zero. If $e\geq d$ and $\gamma_i\leq\lambda_i$ for $i=1,\ldots,d$, then
+$$
+p_{\min}^{\mathcal A}\leq p_{\min}^{\mathcal B}\leq p
+\leq p_{\max}^{\mathcal B}\leq p_{\max}^{\mathcal A}.
+$$
+If $\gamma_1=1$, then $p_{\min}^{\mathcal B}=p_{\max}^{\mathcal B}=p$.
+
+**Proof.** The case $\gamma_1=1$ follows from $p=1-m_1$. Otherwise it suffices to use the first $d$ positive exponents of $\mathcal B$, since imposing further observed moments can only narrow its interval. Suppose first that the original moment vector is interior. Fix the nodes of either of its principal representations. At each node interpolate the function $x$, also matching its derivative at each interior node. The support patterns above give $d+1$ conditions. Let $H_{\mathcal A}$ be the interpolant in the span of $1,x^{\lambda_1},\ldots,x^{\lambda_d}$.
+
+Replace $\lambda_i$ by $\gamma_i$ in increasing order of $i$, skipping equal exponents. At each step the exponent $a=\lambda_i$ decreases to $b=\gamma_i$ without crossing a neighbouring exponent. Write $H$ and $\widetilde H$ for the interpolants at the same nodes before and after that step. Each interpolation system is square and nonsingular. Indeed, by Descartes' rule of signs a nonzero polynomial with at most $d+1$ terms has at most $d$ positive roots counted with multiplicity. If zero is a node, its value fixes the constant term, leaving at most $d$ terms to satisfy the other $d$ homogeneous conditions.
+
+Consider the three polynomials
+$$
+H(x)-x,\qquad \widetilde H(x)-x,\qquad H(x)-\widetilde H(x).
+$$
+Each vanishes at every prescribed node, with a zero of multiplicity at least two at each interior node. Each has at most $d+2$ possible terms. If zero is a node, discard the vanishing constant term from all three. In either case the prescribed positive roots number exactly one fewer than the number of possible terms, counting multiplicity. Hence Descartes' rule forces every possible coefficient of each nonzero polynomial to occur, with alternating signs in increasing exponent order. The first two polynomials are nonzero because their coefficient of $x$ is $-1$. In particular the coefficient of $x^a$ in $H$ is nonzero, so the third polynomial is nonzero as well.
+
+The first two coefficient lists agree in sign at $x$, which has the same rank in both. The first and third agree at $x^a$, which has the same rank because the third list replaces the exponent $1$ by $b$ below $a$. Alternation therefore gives the same sign near zero for all three polynomials. All their interior roots are the prescribed double roots, so their signs agree throughout $(0,1)$ away from those nodes. It follows that $\widetilde H(x)$ lies between $x$ and $H(x)$ on $[0,1]$. Iterating shows that the interpolant in the new powers lies between $x$ and $H_{\mathcal A}$.
+
+Exactly one original principal representation contains zero. For its interpolant, $H_{\mathcal A}-x$ has leading term $-x$ at zero and is nonpositive throughout $[0,1]$. For the other representation the constant term is positive by alternation, giving an upper bound throughout. These bounds on $\mathbb E(X_j)$ are sharp because each original rule matches the observed moments and puts all its mass at points of equality. After the exponent replacements, the new interpolant lies pointwise between $x$ and the original interpolant. Its expectation is fixed by the proposed design and can be evaluated under the same true population. Consequently the new lower bound is at least the original lower bound, and the new upper bound is at most the original upper bound. Subtracting from one gives nesting for prevalence.
+
+For a boundary moment vector, mix a fraction $\varepsilon>0$ of the uniform law on $[0,1]$ into the true law of $X_j$ and let $\varepsilon\downarrow0$. The perturbed moment vectors are interior. For each design, mixing the same uniform component into any original extremiser gives a feasible approximating sequence. Conversely, by compactness, limits of subsequences of perturbed extremisers are feasible for the original moments. Together these facts give convergence of both sharp endpoints and extend nesting to the boundary. $\square$
+
+**Corollary (Reducing pool sizes in an equal-size design).** Write $\mathcal A_{s,v}=\{0,s,2s,\ldots,vs\}$ for the exponent set of $v$ pools of size $s$. Replace any of the pools by smaller pools, keeping $v$ fixed, and let $\mathcal B$ be the resulting exponent set. Then
+$$
+p_{\min}^{\mathcal A_{s,v}}\leq p_{\min}^{\mathcal B}\leq p
+\leq p_{\max}^{\mathcal B}\leq p_{\max}^{\mathcal A_{s,v}}.
+$$
+In particular, when every new pool has size $t<s$, $\mathcal B=\mathcal A_{t,v}$ and
+$$
+p_{\min}^{\mathcal A_{s,v}}\leq p_{\min}^{\mathcal A_{t,v}}\leq p
+\leq p_{\max}^{\mathcal A_{t,v}}\leq p_{\max}^{\mathcal A_{s,v}}.
+$$
+
+**Proof.** List the new pool sizes as $t_1,\ldots,t_v$, with each $t_i\leq s$. The partial sums $t_1+\cdots+t_i$ give $v$ distinct positive exponents in $\mathcal B$. The $i$th smallest positive exponent in $\mathcal B$ is therefore at most $t_1+\cdots+t_i\leq is$, the $i$th positive exponent in $\mathcal A_{s,v}$. The comparison theorem gives the stated bounds. $\square$
+
+For $v=1$ this is also immediate from $p_{\min}^{\mathcal A_{s,1}}=1-\{\mathbb E(X_j^s)\}^{1/s}$ and $p_{\max}^{\mathcal A_{s,1}}=1-\mathbb E(X_j^s)$, since decreasing $s$ decreases the power mean and increases the raw moment. With two pools in the beta example ($p=1\%$, $\rho=0.1$), reducing both sizes from 25 to 5 narrows the interval from $[0.719\%,7.275\%]$ to $[0.961\%,1.886\%]$. Individual testing gives $[1\%,1\%]$.
+
+**Why a mixed-size replacement can widen the bounds.** For a mixed design, reducing a pool size can cause previously distinct exponents to coincide. For example, replacing the size-three pool in $(2,3)$ by a size-two pool changes the positive exponents from $\{2,3,5\}$ to $\{2,4\}$. To see the consequence exactly, give $X_j$ equal mass at $0$ and $1/2$. Under the original design the nonnegative polynomial
+$$
+x^2(x-\tfrac12)^2(x+1)=x^5-\tfrac34 x^3+\tfrac14 x^2
+$$
+has known expectation zero. Every compatible distribution is therefore supported on $\{0,1/2\}$, and $m_2=1/8$ fixes the weights, identifying $p=3/4$. Under the new design only the first two moments of $Z=X_j^2$ are known. They are $\mathbb E(Z)=1/8$ and $\mathbb E(Z^2)=1/32$. The law giving $Z$ mass $49/50$ at $3/28$ and $1/50$ at $1$ has these same moments and a different $\mathbb E(\sqrt Z)$. The new prevalence interval thus has positive width.
+
 ### Example with two different pool sizes
 
 Consider two pools per location, one of size $10$ and one of size $40$ ($v_1=v_2=1$, $s_1=10$, $s_2=40$). As in the comparison design with two pools of size $25$, a total of 50 individuals is sampled and tested at each location. Here the limiting joint count distribution identifies the exponent set
@@ -1123,24 +1172,429 @@ $$
        +0.7964974\,\delta_1.
 \end{aligned}
 $$
-Because $d=3$ is odd, the lower prevalence bound is $1-\int x\,d\xi^-(x)$ and the upper bound is $1-\int x\,d\xi^+(x)$. The resulting intervals are:
+Because $d=3$ is odd, the lower prevalence bound is $1-\int x\,d\xi^-(x)$ and the upper bound is $1-\int x\,d\xi^+(x)$. The table also shows the effect of replacing the size-$40$ pool by a second size-$10$ pool.
 
 | Pools per location | Individuals per location | Lower bound | Upper bound | Interval width |
 |:--|--:|--:|--:|--:|
 | Two pools of size $25$ | 50 | $0.7189\%$ | $7.2746\%$ | $6.5557$ percentage points |
 | One pool of size $10$ and one of size $40$ | 50 | $0.9002\%$ | $2.8513\%$ | $1.9511$ percentage points |
+| Two pools of size $10$ | 20 | $0.8905\%$ | $3.4534\%$ | $2.5629$ percentage points |
 
-Both intervals contain the true prevalence of $1\%$. For this beta-generated moment sequence, the mixed-size design gives an identification interval approximately $70.2\%$ narrower, despite using the same number of pools and sampled individuals per location. This illustrates a possible benefit of varying pool sizes; it is not a general dominance result, since the identified exponent sets are not nested. Moreover, these are *infinite-location identification intervals*: the comparison does not account for the finite-sample precision with which the different moments can be estimated.
+The comparison theorem guarantees that $(10,40)$ gives an interval contained in that for $(25,25)$ for every population because its two smallest positive exponents, $10$ and $40$, are at most $25$ and $50$, respectively. For this population the width decreases by about 70.2%. Reducing the size-$40$ pool to size $10$ then widens the interval from 1.95 to 2.56 percentage points. The two equal pools identify only exponents $10$ and $20$. These are population identification intervals. With finitely many locations, precision also depends on how accurately the survey estimates the joint count probabilities.
 
+
+### Discontinuity in identification when pool sizes become equal
+
+THIS SECTION IS NEW, NEEDS TO BE CHECKED STILL, AND HAS ISSUES WITH CLARITY
+
+Consider all two-pool designs with a fixed total of 50 individuals per location, retaining the beta population above ($p=1\%$, $\rho=0.1$). The figure shows the sharp lower and upper prevalence bounds for $(s,50-s)$, for integer $s=1,\ldots,25$. The beta distribution is used only to generate the population moments; the bounds themselves allow any mixing distribution on $[0,1]$ reproducing those moments.
+
+```{r two-pool-split-identification, fig.width=7, fig.height=4.5, fig.cap="Sharp distribution-free prevalence bounds for two pools containing a total of 50 individuals per location. The population has beta-distributed location prevalence (mean 1%, ICC 0.1). The equal-size design is shown separately; open circles show the limits from unequal sizes under a continuous extension of the exponents."}
+# Bounds in percent, from the principal-representation moment equations.
+# The moments used are exp(lbeta(8.91 + r, 0.09) - lbeta(8.91, 0.09)).
+split <- 1:25
+lower <- c(1, .982766616, .967703544, .954436617, .942680704,
+           .932214084, .922861391, .914481914, .906961363, .900205950,
+           .894138033, .888692888, .883816241, .879462399, .875592781,
+           .872174783, .869180878, .866587900, .864376481, .862530598,
+           .861037221, .859886032, .859069210, .858581279, .718889328)
+upper <- c(1, 1.320039009, 1.599505311, 1.845518975, 2.063468017,
+           2.257517948, 2.430947472, 2.586376697, 2.725926477, 2.851332282,
+           2.964027223, 3.065203645, 3.155859547, 3.236834013, 3.308834587,
+           3.372458617, 3.428210023, 3.476512559, 3.517720321, 3.552126078,
+           3.579967857, 3.601434077, 3.616667491, 3.625768086, 7.274569482)
+limit <- c(.858418993, 3.628795081)
+library(ggplot2)
+split_data <- data.frame(s = split, lower = lower, upper = upper)
+split_unequal <- subset(split_data, s < 25)
+split_limit <- data.frame(s = 25, lower = limit[1], upper = limit[2])
+split_equal <- subset(split_data, s == 25)
+split_colours <- c("Lower bound" = "#287BB5", "Upper bound" = "#C77931",
+                   "True prevalence" = "grey35")
+split_long <- function(d) {
+  rbind(data.frame(s = d$s, bound = d$lower, series = "Lower bound"),
+        data.frame(s = d$s, bound = d$upper, series = "Upper bound"))
+}
+ggplot(split_unequal, aes(x = s)) +
+  geom_ribbon(data = rbind(split_unequal, split_limit),
+              aes(ymin = lower, ymax = upper),
+              fill = "#287BB5", alpha = .10) +
+  geom_hline(aes(yintercept = 1, colour = "True prevalence"),
+             linetype = "dashed") +
+  geom_line(data = split_long(split_unequal),
+            aes(y = bound, colour = series), linewidth = .8) +
+  geom_point(data = split_long(split_unequal),
+             aes(y = bound, colour = series), size = 1.6) +
+  geom_line(data = split_long(rbind(tail(split_unequal, 1), split_limit)),
+            aes(y = bound, colour = series), linetype = "dotted",
+            linewidth = .8) +
+  geom_linerange(data = split_equal, aes(ymin = lower, ymax = upper),
+                 colour = "grey70", linewidth = 1.2) +
+  geom_point(data = split_long(split_equal),
+             aes(y = bound, colour = series, shape = "Equal-sized pools"),
+             size = 3) +
+  geom_point(data = split_long(split_limit),
+             aes(y = bound, colour = series, shape = "Limit from unequal sizes"),
+             size = 3, fill = "white", stroke = 1) +
+  scale_colour_manual(NULL, values = split_colours,
+                      breaks = names(split_colours)) +
+  scale_shape_manual(NULL, values = c("Equal-sized pools" = 16,
+                                      "Limit from unequal sizes" = 21)) +
+  scale_x_continuous(breaks = c(1, 5, 10, 15, 20, 25)) +
+  scale_y_continuous(breaks = 0:8) +
+  coord_cartesian(ylim = c(0, 8)) +
+  labs(x = "Size of smaller pool (s)", y = "Overall prevalence (%)") +
+  guides(colour = guide_legend(order = 1),
+         shape = guide_legend(order = 2)) +
+  theme_bw() +
+  theme(panel.grid.minor = element_blank(), legend.position = "bottom",
+        legend.box = "vertical")
+```
+
+At $s=1$ one pool is an individual test, so mean prevalence is identified exactly. For the unequal splits in this example the interval widens as the two sizes become closer. However, the change at equality is much greater than the changes between neighbouring unequal splits: the interval for $(24,26)$ is approximately $[0.8586\%,3.6258\%]$, of width 2.7672 percentage points, whereas that for $(25,25)$ is $[0.7189\%,7.2746\%]$, of width 6.5557 percentage points. The latter is about 2.37 times as wide. This is not a numerical singularity in computing the quadrature rules: the two designs impose different numbers of independent moment constraints.
+
+For reproducibility, for an unequal split $(s,t)$ the lower prevalence bound was computed using two interior nodes $l<h$ and weight $w=(m_s-l^s)/(h^s-l^s)$ at $h$, solving $(1-w)l^r+wh^r=m_r$ for $r=t,s+t$. The upper prevalence bound was computed using nodes $0,z,1$, with $z$ solving
+$$
+\frac{z^t-z^{s+t}}{z^s-z^t}=\frac{m_t-m_{s+t}}{m_s-m_t}.
+$$
+The weights at $z$ and $1$ are respectively $(m_s-m_t)/(z^s-z^t)$ and $m_s-z^s(m_s-m_t)/(z^s-z^t)$. The remaining weight is at zero. For the equal split the two-moment formulas above apply.
+
+**Theorem (Limit of sharp bounds as two pool sizes coalesce).** Let the true distribution of $X_j=1-P_j$ have full support on $[0,1]$, let $s>1$, and write $M(r)=\mathbb E(X_j^r)$. Extend the moment problem mathematically to positive real exponents (not to actual fractional pool sizes). For $0<\varepsilon<s-1$, let $[L_\varepsilon,U_\varepsilon]$ be the sharp prevalence interval given the moments at $s-\varepsilon$, $s+\varepsilon$ and $2s$. Let $[L_0,U_0]$ be the sharp interval given only $M(s)$ and $M(2s)$, and let $[L_*,U_*]$ be the sharp interval given
+$$
+M(s),\qquad M'(s)=\mathbb E(X_j^s\log X_j),\qquad M(2s).
+$$
+Then
+$$
+\lim_{\varepsilon\downarrow0}L_\varepsilon=L_*,
+\qquad
+\lim_{\varepsilon\downarrow0}U_\varepsilon=U_*,
+\qquad
+L_0<L_*\leq U_*<U_0.
+$$
+In particular, the width has a strictly positive jump at equality under these assumptions.
+
+**Proof.** For every $\varepsilon>0$ the first two identified moment functions can be replaced by their average and symmetric divided difference,
+$$
+A_\varepsilon(x)=\frac{x^{s+\varepsilon}+x^{s-\varepsilon}}2,
+\qquad
+D_\varepsilon(x)=\frac{x^{s+\varepsilon}-x^{s-\varepsilon}}{2\varepsilon}.
+$$
+This is an invertible linear transformation of the two functions, and hence leaves the compatible mixing distributions unchanged. The two functions converge uniformly on $[0,1]$ to $x^s$ and $x^s\log x$, respectively, with the logarithmic expression defined to be zero at zero. Indeed, for exponents in a fixed compact neighbourhood of $s$ contained in $(1,\infty)$, the functions $x^r(\log x)^k$ for $k=0,1,2$ extend continuously to zero and are uniformly bounded. Taylor's theorem in the exponent gives the asserted uniform convergence. Consequently the limiting identified quantities are $M(s)$, $M'(s)$ and $M(2s)$, not simply $M(s)$ and $M(2s)$.
+
+The limiting system
+$$
+1,\ x^s,\ x^s\log x,\ x^{2s}
+$$
+and its augmentation by $x$ are Chebyshev systems on $[0,1]$. To see this, set $y=\log x$ for $x>0$. The resulting functions are exponential polynomials with real exponents, including $e^{sy}$ and $ye^{sy}$ from a repeated exponent. The classical zero-count property for exponential polynomials with real characteristic roots, counted with multiplicities, gives the Chebyshev property on $(0,1]$ (Karlin and Studden, 1966; Aldaz, Kounchev and Render, 2009). If zero is a root on $[0,1]$, the constant coefficient vanishes and the remaining exponential-polynomial space has dimension one less, giving the required zero count including zero. The augmented system has the same orientation as for $\varepsilon>0$: the average/divided-difference transformation has positive determinant $1/(2\varepsilon)$, and the limiting Chebyshev determinant is nonzero. Thus the lower prevalence extremiser in the limiting problem has two interior nodes, and the upper extremiser has both endpoints and one interior node.
+
+Full support ensures that the true moment vector is interior in each of these moment spaces: a supporting hyperplane through that vector would define a nonzero, nonnegative linear combination of the moment functions with expectation zero, impossible under full support. The principal representations are therefore unique with the stated support patterns and positive weights.
+
+Consider any sequence $\varepsilon_n\downarrow0$ and the lower principal representations for those designs. Compactness of probability measures on $[0,1]$ gives a weakly convergent subsequence. By uniform convergence of the moment functions, its limit matches the confluent moments. It has at most two nodes, since the original measures each have two nodes. If a node becomes an endpoint, two nodes merge or a weight vanishes, its index is less than two, contradicting interiority of the limiting moment vector. Hence it has exactly two interior nodes and is the unique lower principal representation for the confluent system. Similarly, a limit of upper principal representations is supported on the endpoints and at most one interior node; loss of any of those nodes would again contradict interiority. This identifies every subsequential limit, so both sequences of principal representations converge to their respective limiting representations. Continuity of $\int(1-x)\,d\xi(x)$ gives convergence of the sharp prevalence endpoints.
+
+Finally the confluent moment class is contained in the equal-size moment class. For the latter the sharp lower and upper prevalence extremisers each have one interior node and exactly one endpoint. Their support patterns differ from both respective confluent extremisers, which have index two rather than $3/2$. If either confluent bound equalled the corresponding equal-size bound, uniqueness of the equal-size extremiser would require the measures to be identical, a contradiction. Both inequalities are therefore strict. $\square$
+
+In the beta example,
+$$
+M'(s)=M(s)\{\psi(8.91+s)-\psi(9+s)\},
+$$
+where $\psi$ is the digamma function. Solving the principal-representation equations directly for this confluent system at $s=25$ gives $[L_*,U_*]\approx[0.858419\%,3.628795\%]$, of width 2.770376 percentage points. The limiting interval (open circles in the figure) is thus close to the interval for $(24,26)$ and far narrower than that for $(25,25)$.
+
+**Relationship to previous work.** The repeated-exponent construction is a classical exponential-polynomial Chebyshev-system result (Karlin and Studden, 1966; see also Aldaz, Kounchev and Render, 2009, on spaces generated by exponential polynomials with repeated characteristic roots). Wood (1999, Sections 2 and 4, and Example 2 in Section 6) establishes the moment-space geometry of binomial mixtures and illustrates sharp ranges of posterior means over observationally equivalent mixing distributions. This is closely related to the present identification argument, but his common-trial-size binomial-mixture setting does not establish the above coalescing-pool-size discontinuity. The specific jump theorem here is an application of classical moment-space theory to the mixed-pool design, rather than a result attributed to Wood.
+
+**Finite-sample interpretation.** The discontinuity concerns exact population moments, not precision in a finite survey. If $\widehat M(s-\varepsilon)$ and $\widehat M(s+\varepsilon)$ are the marginal proportions of negative pools at $w$ independent locations, the variance of their difference divided by $2\varepsilon$ is the variance of the difference of the paired negative-pool indicators divided by $4w\varepsilon^2$. Under conditional independence and a nondegenerate population with interior prevalence, that indicator-difference variance approaches $2\mathbb E[X_j^s(1-X_j^s)]>0$ as $\varepsilon\downarrow0$ in the mathematical extension. Thus the variance is of order $1/(w\varepsilon^2)$. The extra moment may be difficult to estimate accurately when pool sizes are very similar, despite its substantial value for structural identification. The population-level figure alone cannot establish which allocation gives the narrowest finite-survey confidence interval.
+
+
+### Restricting the maximum location-level prevalence
+
+Epidemiological knowledge may provide a defensible upper bound $b$ on prevalence at any location, without specifying the shape of the mixing distribution. We can then restrict the admissible distributions of $P_j$ to support on $[0,b]$, where $0<b\leq1$. The unrestricted problem corresponds to $b=1$. For equal pool sizes this restricts $Q_j=1-(1-P_j)^s$ to $[0,B_s(b)]$, where
+$$
+B_s(b)=1-(1-b)^s.
+$$
+For mixed pool sizes the corresponding domain for $X_j=1-P_j$ is $[1-b,1]$.
+
+The population count law still identifies the same moments. All the Chebyshev systems above, including their augmentations by the target function, remain Chebyshev systems on these smaller intervals. The principal-representation theory therefore applies directly, with the same support patterns but with the endpoints of the restricted interval replacing the original endpoints. For the equal-size case the standard quadrature machinery on $[0,1]$ can also be reused by rescaling $Q_j$ by $B_s(b)$, dividing the $k$th moment by $B_s(b)^k$, and using the target function $f_s\{B_s(b)q\}$ in the rescaled coordinate $q$. The worst-case minimax approximation argument likewise applies with the approximation domain restricted to $[0,B_s(b)]$.
+
+For fixed population moments, reducing $b$ can only narrow the identification interval, provided the moment vector remains feasible. In fact, for equal pool sizes the lower principal representation never uses the right endpoint and is unchanged throughout the feasible range of $b$: only the upper bound changes. If the moments become infeasible, there is no compatible distribution and the identification interval is empty.
+
+**Illustration with two pools per location.** Retain the notation $m_1=\mathbb E(Q_j)$, $m_2=\mathbb E(Q_j^2)$ and let $V=m_2-m_1^2$. For nondegenerate moments the restricted problem is feasible precisely when $B_s(b)\geq m_2/m_1$, or $b\geq f_s(m_2/m_1)$. Necessity follows from $Q_j^2\leq B_s(b)Q_j$ and sufficiency follows from the lower principal representation above. The upper principal representation has an interior node $a_b$ and the endpoint $B_s(b)$, with weight $w_b$ at the endpoint. Matching the moments gives
+$$
+a_b=m_1-\frac{V}{B_s(b)-m_1},\qquad
+w_b=\frac{V}{V+\{B_s(b)-m_1\}^2}.
+$$
+Consequently,
+$$
+p_{\min}^{(b)}=\frac{m_1^2}{m_2}f_s(m_2/m_1),\qquad
+p_{\max}^{(b)}=(1-w_b)f_s(a_b)+w_b b.
+$$
+The two bounds coincide at the minimum feasible cap.
+
+Consider two true population distributions with the same mean $p=1\%$ and individual-level ICC $\rho=0.1$, and two pools of size 25 per location. The first is the running example $P_j\sim\operatorname{Beta}(0.09,8.91)$, with support $[0,1]$. For the second let $P_j=cZ_j$, where $c=0.2$ and $Z_j\sim\operatorname{Beta}(\alpha_c,\beta_c)$. To obtain the same prevalence and ICC, set
+$$
+\mu_c=p/c,\qquad
+\kappa_c=\frac{c-p}{\rho(1-p)}-1,\qquad
+\alpha_c=\mu_c\kappa_c,\quad
+\beta_c=(1-\mu_c)\kappa_c.
+$$
+These choices ensure $\mathbb E(P_j)=p$ and $\operatorname{Var}(P_j)=\rho p(1-p)$, with $\alpha_c\approx0.04596$ and $\beta_c\approx0.87323$. The construction requires $\kappa_c>0$, as is the case here.
+
+For each population we calculate its identified moments once and hold them fixed as the assumed cap $b$ varies; we do not truncate or refit the true distribution at each cap.
+
+```{r restricted-prevalence-functions, include=FALSE}
+# Positive-term expansion of E[(1-c+c(1-Z))^r] avoids cancellation
+# in the raw moments of the rescaled beta distribution.
+cap_moments <- function(s, c = 1, p = .01, rho = .1) {
+  mu <- p/c
+  kappa <- (c-p)/(rho*(1-p))-1
+  stopifnot(c > p, c <= 1, kappa > 0)
+  alpha <- mu*kappa
+  beta <- (1-mu)*kappa
+  M <- function(r) {
+    j <- 0:r
+    sum(dbinom(j,r,c)*exp(lbeta(beta+j,alpha)-lbeta(beta,alpha)))
+  }
+  c(m1 = 1-M(s), m2 = 1-2*M(s)+M(2*s))
+}
+cap_bounds <- function(b, s, moments) {
+  m1 <- unname(moments[1])
+  m2 <- unname(moments[2])
+  V <- m2-m1^2
+  f <- function(q) -expm1(log1p(-q)/s)
+  B <- -expm1(s*log1p(-b))
+  ok <- B >= m2/m1 - 1e-12
+  lo <- hi <- rep(NA_real_,length(b))
+  lo[ok] <- m1^2/m2*f(m2/m1)
+  a <- pmax(0,m1-V/(B[ok]-m1))
+  w <- V/(V+(B[ok]-m1)^2)
+  hi[ok] <- (1-w)*f(a)+w*b[ok]
+  data.frame(b=b,lo=lo,hi=hi)
+}
+cap_plot <- function(d, ylim, support_limits = NULL, chord = NULL) {
+  cols <- c("Lower bound" = "#287BB5", "Upper bound" = "#C77931",
+            "True prevalence" = "grey35", "True support limit" = "grey45",
+            "Linear interpolation" = "#C77931")
+  types <- c("Lower bound" = "solid", "Upper bound" = "solid",
+             "True prevalence" = "dashed", "True support limit" = "dotted",
+             "Linear interpolation" = "dotted")
+  g <- ggplot(d, aes(x = 100*b)) +
+    geom_ribbon(aes(ymin = 100*lo, ymax = 100*hi),
+                fill = "#287BB5", alpha = .10, na.rm = TRUE) +
+    geom_hline(aes(yintercept = 1, colour = "True prevalence",
+                   linetype = "True prevalence")) +
+    geom_line(aes(y = 100*lo, colour = "Lower bound",
+                  linetype = "Lower bound"), linewidth = .8, na.rm = TRUE) +
+    geom_line(aes(y = 100*hi, colour = "Upper bound",
+                  linetype = "Upper bound"), linewidth = .8, na.rm = TRUE)
+  keys <- c("Lower bound", "Upper bound", "True prevalence")
+  if (!is.null(support_limits)) {
+    g <- g + geom_vline(data = support_limits,
+                        aes(xintercept = 100*true_cap,
+                            colour = "True support limit",
+                            linetype = "True support limit"))
+    keys <- c(keys, "True support limit")
+  }
+  if (!is.null(chord)) {
+    g <- g + geom_line(data = chord,
+                       aes(y = 100*hi, colour = "Linear interpolation",
+                           linetype = "Linear interpolation"),
+                       linewidth = .8)
+    keys <- c(keys, "Linear interpolation")
+  }
+  g +
+    scale_colour_manual(NULL, values = cols, breaks = keys) +
+    scale_linetype_manual(NULL, values = types, breaks = keys) +
+    scale_x_continuous(breaks = seq(10, 100, by = 15)) +
+    coord_cartesian(xlim = c(10, 100), ylim = ylim) +
+    labs(x = "Assumed maximum location prevalence (%)",
+         y = "Overall prevalence (%)") +
+    theme_bw() +
+    theme(panel.grid.minor = element_blank(), legend.position = "bottom",
+          legend.box = "vertical")
+}
+cap_grid <- seq(.055,1,length.out=901)
+cap_standard <- cap_bounds(cap_grid,25,cap_moments(25))
+cap_scaled <- cap_bounds(cap_grid,25,cap_moments(25,.2))
+stopifnot(abs(cap_standard$lo[1]-.00718889328)<1e-9,
+          abs(tail(cap_standard$hi,1)-.07274569482)<1e-9,
+          all(cap_scaled$lo[cap_grid>=.2-1e-12]<=.01),
+          all(cap_scaled$hi[cap_grid>=.2-1e-12]>=.01))
+```
+
+```{r restricted-prevalence-examples, fig.width=9, fig.height=4.5, out.width="100%", fig.cap="Sharp prevalence intervals for two pools of size 25 under varying assumed prevalence caps. Both true populations have mean 1% and ICC 0.1. The dotted vertical line indicates the genuine support limit of 20% in the right panel. The support assumption is incorrect to the left of this line, and for all caps below 100% in the left panel."}
+cap_panels <- c("(A) Standard beta: support [0,1]",
+                "(B) Rescaled beta: support [0,0.2]")
+cap_examples <- rbind(transform(cap_standard, population = cap_panels[1]),
+                      transform(cap_scaled, population = cap_panels[2]))
+cap_examples$population <- factor(cap_examples$population, levels = cap_panels)
+cap_support <- data.frame(population = factor(cap_panels[2], levels = cap_panels),
+                          true_cap = .2)
+cap_plot(cap_examples, c(0, 8), support_limits = cap_support) +
+  facet_wrap(~population, nrow = 1) +
+  theme(strip.background = element_blank())
+```
+
+In the standard beta example the unrestricted interval is $[0.7189\%,7.2746\%]$, while a cap of $b=0.2$ narrows it to $[0.7189\%,1.6142\%]$. However, the standard beta distribution has positive density throughout $(0,1)$, so every cap $b<1$ is counterfactual. At $b=0.1$ the upper bound is approximately $0.9900\%$, excluding the true prevalence of 1%. In fact the interval excludes the true mean for $b<0.1019$ approximately, even though the moments remain feasible down to $b\approx0.0388$.
+
+For the genuinely bounded population all caps $b\geq0.2$ are correctly specified, so the interval necessarily contains the true mean. Reducing $b$ from 1 to the actual support limit of 0.2 narrows the interval from $[0.7154\%,7.4985\%]$ to $[0.7154\%,1.6050\%]$ without misspecification. Below 0.2 the restriction is again counterfactual; at $b=0.1$ the upper bound is about $0.9541\%$, excluding the true mean. Here the interval excludes the mean below $b\approx0.1081$, whereas feasibility persists down to $b\approx0.0504$. Thus compatibility with the observed moments does not establish that a support restriction is correct. A misspecified restriction may still contain the true mean, or may exclude it entirely.
+
+**Approximate linearity in the prevalence cap.** For pools of size 25 the upper bound is nearly linear in $b$ over much of the plotted range. This occurs because $B_s(b)=1-(1-b)^s$ is already close to one for moderately large $b$ and $s$. The interior node and endpoint weight therefore change very little; the main change in the upper bound comes from the term $w_b b$. More precisely, for fixed nondegenerate interior moments, expanding the node and weight expressions about $B_s(b)=1$ gives
+$$
+p_{\max}^{(b)}=p_{\max}^{(1)}-w_1(1-b)+O((1-b)^s)
+\qquad(b\uparrow1),
+$$
+where $w_1$ denotes the weight at the right endpoint in the unrestricted upper rule. Both node and weight differ from their unrestricted values by $O((1-b)^s)$, and $f_s$ is smooth near the interior node. Since the lower bound is constant, the same approximation applies to the change in interval width.
+
+The relationship is not exactly linear. Retaining the standard beta population but using two pools of size five illustrates more pronounced curvature.
+
+```{r restricted-prevalence-nonlinearity, fig.width=7, fig.height=4.5, fig.cap="Sharp prevalence intervals for two pools of size five under the standard beta population (mean 1%, ICC 0.1). The dotted orange line joins the upper bounds at assumed caps of 10% and 100%, showing the departure from linearity."}
+cap_small_moments <- cap_moments(5)
+cap_small <- cap_bounds(cap_grid, 5, cap_small_moments)
+cap_chord <- cap_bounds(c(.1, 1), 5, cap_small_moments)
+cap_plot(cap_small, c(.9, 2), chord = cap_chord) +
+  labs(title = "Two pools of size five")
+```
+
+At $b=0.5$ the upper bound is $1.2582\%$, compared with $1.3769\%$ from straight-line interpolation between the values at $b=0.1$ and $b=1$. The corresponding interval widths are 0.2968 and 0.4155 percentage points, respectively, a difference of about 29% relative to the interpolated width. Smaller pools remain sensitive to changes in high local prevalence over a wider range of $b$, so the endpoint weight and interior node cannot be treated as constant. Near-linearity in the larger-pool example is therefore a consequence of pool-positive probability saturation, not a general property of the sharp bounds.
+
+Other epidemiologically motivated restrictions could bound the probability mass above a prevalence threshold, or bound the density of the mixing distribution in a high-prevalence region, rather than ruling out high-prevalence locations entirely. These define different admissible moment classes for which the principal representations of the unrestricted problem need not give sharp bounds. Such restrictions require separate theoretical and computational machinery and are beyond the scope of this note.
+
+
+## Maximum likelihood estimation of the sharp prevalence bounds
+
+Suppose we have sampled $w$ independent locations. The population probabilities $\boldsymbol\pi$ in the identification theorems are now unknown. The targets are the two numbers $p_{\min}(\boldsymbol\pi)$ and $p_{\max}(\boldsymbol\pi)$. To estimate them, we fit a count distribution that could have arisen under the sampling model and then evaluate both bounds at this one fit.
+
+**Relation to previous work.** The likelihood results have the following origins.
+
+- **Established binomial-mixture results.** For a common pool size, the likelihood for the count at a location is exactly the binomial-mixture likelihood studied by Wood (1999). D'Haultfœuille and Rathelot (2017, Section 3.1) already fit this likelihood subject to the moment constraints, distinguish feasible empirical moments from a boundary fit, and plug the fitted moments into sharp bounds for segregation indices. The first-moment equation also has a precedent in the finite-mixture result of Karlis and Xekalaki (1999) for one-parameter exponential families.
+- **Consequences for equal-sized pools.** Here the latent binomial probability is pool positivity $Q_j$. Replacing the segregation functional by $f_s(q)=1-(1-q)^{1/s}$ gives bounds on individual prevalence by the same plug-in argument. We derive the first-moment equation directly, including fits with mass at $0$ or $1$, because it removes one variable from the numerical optimisation.
+- **Extension to mixed sizes.** Lindsay's (1983) general mixture-likelihood geometry still applies. What changes is which joint count distributions the design permits. We show exactly when an infeasible empirical histogram forces a boundary fit, and give examples showing why neither the equal-size boundary rule nor preservation of the smallest identified moment carries over in full. We have not found these two design-specific conclusions for clustered group testing in the literature we reviewed.
+
+### Estimating both endpoints from an equal-size histogram
+
+Let $n_r$ be the number of locations with $r$ positive pools out of $v$, and let $h_r=n_r/w$. There are three objects to distinguish. The vector $h$ is observed. Its empirical moment vector $\widetilde m$ is obtained by the factorial-moment transform. The fitted vector $\widehat m$ must also be realisable as the moments of a probability distribution on $[0,1]$. More explicitly, write
+$$
+\widetilde m_k=\frac{1}{\binom vk}\sum_{r=k}^v\binom rk h_r,
+\qquad
+\mathcal C_v=\left\{\left(\int q^k\,d\xi(q)\right)_{k=1}^v:
+            \xi\text{ a probability law on }[0,1]\right\}.
+$$
+For example, $\widetilde m_1$ is the fraction of all pools testing positive, and $\widetilde m_2$ is the fraction of within-location pairs of pools for which both tests are positive. Each is unbiased for its population counterpart. A finite sample can nevertheless give $\widetilde m_2<\widetilde m_1^2$, which would require $\operatorname{Var}(Q_j)<0$.
+
+Given a candidate $m\in\mathcal C_v$, take any representing law $\xi$ and put $b_r(q)=\binom vr q^r(1-q)^{v-r}$. Since $b_r$ is a polynomial of degree at most $v$, all laws representing $m$ give the same $\pi_r(m)=\int b_r(q)\,d\xi(q)$. Independence of the locations gives a multinomial likelihood for the **location histogram**. Up to an additive constant its logarithm is
+$$
+\ell(m)=\sum_{r:n_r>0} n_r\log\pi_r(m).
+$$
+An observed cell assigned probability zero gives log likelihood $-\infty$.
+
+**Proposition (MLE with a common pool size).** If $\widetilde m\in\mathcal C_v$, the MLE is $\widehat m=\widetilde m$. If $\widetilde m\notin\mathcal C_v$, every maximiser lies on the boundary of $\mathcal C_v$. In either case
+$$
+\boxed{\widehat m_1=\widetilde m_1=\frac{1}{wv}\sum_{r=0}^v r n_r.}
+$$
+For an infeasible empirical vector we may therefore hold $m_1$ fixed and maximise $\ell$ jointly over the feasible values of $m_2,\ldots,m_v$.
+
+**Proof of the feasible-or-boundary result.** In the unrestricted multinomial model the unique best-fitting cell probabilities are the observed proportions $h$. The transform between normalised cell probabilities and $m$ is invertible, so $\pi(\widetilde m)=h$. This proves the first assertion. For the second, suppose an interior point $m$ maximised the likelihood although $\widetilde m$ were infeasible. For sufficiently small $t>0$, $m_t=(1-t)m+t\widetilde m$ would still be feasible. Cell probabilities are affine in moment coordinates, so $\pi(m_t)=(1-t)\pi(m)+th$. Concavity of the log likelihood, together with the strictly larger unrestricted value at $h$, gives a strictly larger value at $m_t$ than at $m$. This contradicts maximality. A maximum exists because the feasible space is compact and the log likelihood is upper semicontinuous. $\square$
+
+**Proof of the first-moment equation.** We need a change in the fitted distribution that is allowed in *both* directions, even at a boundary fit. Starting at any fitted histogram $\widehat\pi$, multiply cell $r$ by $e^{tr}$ and renormalise. Positive $t$ favours larger counts and negative $t$ favours smaller counts. To see that the whole path remains in the model, put $A_t(q)=1-q+e^tq$ and $q_t=e^tq/A_t(q)$. Direct substitution in the binomial mass function gives
+$$
+e^{tr}b_r(q)=A_t(q)^v b_r(q_t).
+$$
+Thus the tilted distribution is another binomial mixture. Move each component from $q$ to $q_t$, multiply its mass by $A_t(q)^v$, and divide all masses by their new total. This operation works also at $q=0$ and $q=1$.
+
+The resulting cell probabilities are $\pi_r(t)=e^{tr}\widehat\pi_r/Z(t)$ with $Z(t)=\sum_r e^{tr}\widehat\pi_r$. Along this path the change in log likelihood is $t\sum_r rn_r-w\log Z(t)$. At the maximum its derivative at zero must vanish. Since $Z(0)=1$, this gives
+$$
+\underbrace{\frac1w\sum_r rn_r}_{\text{observed mean count}}
+=\underbrace{\sum_r r\widehat\pi_r}_{\text{fitted mean count}}
+=v\widehat m_1 .
+$$
+Dividing by $v$ gives the claimed identity. $\square$
+
+**Obtaining the endpoints.** For an interior fit and $s>1$, construct the two principal representations $\widehat\xi^-$ and $\widehat\xi^+$ of $\widehat m$ as in **Sharp distribution-free identification bounds**. By invariance of maximum likelihood,
+$$
+\widehat p_{\min}=\int f_s(q)\,d\widehat\xi^-(q),\qquad
+\widehat p_{\max}=\int f_s(q)\,d\widehat\xi^+(q).
+$$
+Both laws predict exactly the same fitted histogram. Mixing the two laws in any proportion leaves that histogram fixed and gives every prevalence between the fitted endpoints at the same maximised likelihood. At a boundary fit there is a unique representing law, so the two estimates coincide. For $s=1$, both equal $\widehat m_1$ at every fit.
+
+**Two samples with two pools of size 25.** First suppose $(n_0,n_1,n_2)=(88,10,2)$. Then $\widetilde m_1=(10+2\times2)/200=0.07$ and $\widetilde m_2=2/100=0.02$. The strict inequalities $0.07^2<0.02<0.07$ put the empirical vector in the interior. Substitution in **Explicit sharp bounds for one or two pools per location** gives $\widehat p_{\min}=0.328\%$ and $\widehat p_{\max}=1.933\%$. No numerical optimisation is needed in this sample.
+
+Now suppose $(n_0,n_1,n_2)=(64,34,2)$. We observe $34+2(2)=38$ positive pools out of 200, and both pools are positive at two of 100 locations. Thus $\widetilde m_1=0.19$ and $\widetilde m_2=0.02$. Feasibility requires $m_1^2\le m_2\le m_1$. Since $0.02<0.19^2$, the fit lies on the boundary. The upper boundary $m_2=m_1$ would give $\pi_1=2(m_1-m_2)=0$, although 34 locations had exactly one positive pool. The fit must therefore lie on $m_2=m_1^2$. Here $Q_j$ is constant at $q$, and the likelihood reduces to
+$$
+[(1-q)^2]^{64}[2q(1-q)]^{34}[q^2]^2
+\ \propto\ q^{38}(1-q)^{162}.
+$$
+Its maximum is at $q=0.19$, giving $\widehat m_2=0.0361$. At $s=25$ both endpoint estimates are $1-0.81^{1/25}=0.839\%$. The fitted endpoints agree, but their common estimated value still has sampling uncertainty. A confidence interval would also need to account for observing only $w$ locations.
+
+### Which results carry over to mixed pool sizes?
+
+Keep the allocation $(s_a,v_a)$ fixed across locations. Record the *joint* counts $\boldsymbol N_j=(N_{j1},\ldots,N_{jk})$ of negative pools by size. Let $H_{\boldsymbol n}$ count locations with outcome $\boldsymbol n$, and put $h_{\boldsymbol n}=H_{\boldsymbol n}/w$. Now the mixing variable is $X_j=1-P_j$. For a location with $X_j=x$, the probability of observing this cell is
+$$
+b_{\boldsymbol n}(x)=\prod_{a=1}^k\binom{v_a}{n_a}
+                 (x^{s_a})^{n_a}(1-x^{s_a})^{v_a-n_a}.
+$$
+Expanding the product and integrating replaces each $x^\lambda$ by $m_\lambda=E(X_j^\lambda)$. We obtain a cell probability $\pi_{\boldsymbol n}(m)$ affine in the $d$ free moments $m=(m_{\lambda_1},\ldots,m_{\lambda_d})$ from **Identification with multiple pool sizes**, with $m_0=1$.
+
+There are now *two* requirements for a histogram to be feasible. First, every way of estimating a given power must give the same value. For instance, a negative size-$2s$ pool and a pair of negative size-$s$ pools both have conditional probability $x^{2s}$. Second, the distinct moment values must have a common representing law for $X_j$ on $[0,1]$. It helps to impose these requirements in stages. Write $\mathcal P_{\rm lin}$ for the set of normalised, nonnegative arrays $\pi(m)$ obtained by allowing the $d$ moment coordinates to take arbitrary real values. Write $\mathcal C_{\mathcal A}$ for the smaller **moment** space in which these coordinates actually have a representing law. Thus the model histograms are precisely $\pi(\mathcal C_{\mathcal A})\subseteq\mathcal P_{\rm lin}$.
+
+**Proposition (MLE with a fixed mixed-size design).** Maximise
+$$
+\ell(m)=\sum_{\boldsymbol n:H_{\boldsymbol n}>0}
+                 H_{\boldsymbol n}\log\pi_{\boldsymbol n}(m)
+\quad\text{over }m\in\mathcal C_{\mathcal A}.
+$$
+If the empirical joint histogram is feasible, its joint factorial moments give the MLE. More generally, first consider the multinomial likelihood maximised over $\mathcal P_{\rm lin}$. Any such maximiser having feasible moments is also a full-model MLE. If none has feasible moments, every full-model maximiser is on the boundary of $\mathcal C_{\mathcal A}$.
+
+**Proof.** A feasible empirical histogram already attains the unrestricted multinomial maximum. The joint factorial-moment identities recover each $m_\lambda$ from a histogram in $\mathcal P_{\rm lin}$, so the affine map $m\mapsto\pi(m)$ is one-to-one. If a maximiser over the larger set belongs to the smaller set, restricting the fit cannot improve on it. Otherwise take any interior feasible moment vector and draw the segment towards the moment coordinates of a maximiser over the larger set. The initial part of the segment is feasible. Since the far endpoint has strictly greater likelihood, concavity gives a likelihood increase along that initial part. This rules out an interior maximum. $\square$
+
+If all exponent sums $\sum_a r_as_a$ from different class-count vectors $\boldsymbol r$ are distinct, every empirical factorial moment has its own coordinate. The joint factorial transform is then invertible on the entire histogram simplex (it is the product of the invertible single-class transforms). Here $\mathcal P_{\rm lin}$ is the entire simplex, so an infeasible empirical histogram again implies a boundary MLE. The next two examples show why this qualification matters, and why fixing the empirical first moment is a separate question.
+
+**Example 1. An infeasible histogram with an interior MLE.** At each of 60 locations test two pools of size $s$ and one of size $2s$. Both tables below count *locations*. Rows give the number of negative small pools and columns indicate whether the large pool was negative.
+
+| Negative small pools | Observed, large positive | Observed, large negative | Fitted, large positive | Fitted, large negative |
+|---:|---:|---:|---:|---:|
+| 0 | 18 | 1 | 18 | 2 |
+| 1 | 14 | 3 | 14 | 6 |
+| 2 | 12 | 12 | 8 | 12 |
+
+In the observed table, both small pools were negative at $24/60$ locations, whereas the large pool was negative at $16/60$. Both frequencies would have to equal $m_{2s}$ if this were a population table. No moment vector can reproduce the observations exactly.
+
+To verify the fitted table, put $U=X^s$ and take $U$ uniform on $[0,1]$. Conditional on $U=u$, the small-pool negative count $i$ is binomial with parameters $(2,u)$ and the large-pool negative indicator $j$ is Bernoulli with probability $u^2$. For instance, the bottom-right fitted count is $60\int_0^1 u^2u^2\,du=12$. The other five follow by the same integration. This law gives an interior moment vector. A supporting hyperplane at a boundary vector would yield a nonzero polynomial in $u$ that was nonnegative on $[0,1]$ and had integral zero. Such a polynomial is positive on an interval, which the uniform law assigns positive mass.
+
+Why does it maximise likelihood? In cell $(i,j)$ the ratio of observed to fitted counts in the table is $1+(\mathbf 1_{\{i=2\}}-j)/2$. For **every** candidate mixing law, the expectation of the term in parentheses is zero, since both indicators have conditional expectation $u^2$. Write $\pi^*$ for the fitted cell probabilities. Using $\log z\le z-1$, every other feasible $\pi$ satisfies
+$$
+\frac{\ell(\pi)-\ell(\pi^*)}{w}
+\le \sum_{ij}\frac{h_{ij}}{\pi^*_{ij}}\pi_{ij}-1=0.
+$$
+Thus the fit is globally optimal with interior moments. The observed discrepancy arose already at the stage of matching two estimates of the same moment.
+
+**Example 2. The smallest identified moment can move.** Suppose each location has one pool of size two and one of size four. The exponents $0,2,4,6$ are all distinct. Suppose every location records a negative size-two pool and a positive size-four pool. The empirical estimate of $m_2$ is one. Yet $E(X^2)=1$ would force $X=1$ everywhere, giving probability zero to a positive size-four pool. The probability of the observed cell is $E[X^2(1-X^4)]$. Its largest possible value is the maximum of $x^2(1-x^4)$ on $[0,1]$, attained by putting all mass at the maximising $x$. Differentiation gives $2x(1-3x^4)=0$, so $x=3^{-1/4}$ and $\widehat m_2=1/\sqrt 3$. This fit is on the boundary, but it adjusts even the smallest moment. The common-binomial tilt used for equal sizes need not preserve the relation between size-specific negative probabilities $x^{s_a}$ in a mixed design.
+
+To obtain the mixed-size endpoint MLEs, apply **Sharp bounds from a generalised moment problem** to the single fitted moment vector. If all $s_a>1$, evaluate $1-\int x\,d\xi$ under each fitted principal representation and take the smaller and larger values, respectively. This gives the parity-specific ordering proved above. At a boundary fit the two laws coincide. If the design includes an individual test then $p=1-m_1$ is identified and both estimates equal $1-\widehat m_1$.
+
+### Computing the fit in moment coordinates or by nodes and weights
+
+**Moment coordinates.** First check whether the observed histogram is generated by a feasible moment vector. If so, use its moments immediately. Otherwise maximise the count likelihood over feasible moments, fixing only the empirical first moment in the common-size case. For a mixed design one may optimise the full joint likelihood directly, without first fitting $\mathcal P_{\rm lin}$. The computational advantage is concavity. Along the segment between any two feasible moment vectors the cell probabilities interpolate linearly, and the logarithm is concave. Every local maximum is therefore global. The work lies in enforcing moment feasibility. For consecutive powers the truncated Hausdorff moment conditions provide positive semidefinite matrix tests. For sparse integer powers an exact option is to add the missing moments through $\lambda_d$ as auxiliary variables and require the completed sequence to pass those tests (Krein and Nudelman, 1977).
+
+**Nodes and weights.** Alternatively choose either one of the principal support patterns given earlier. At proposed nodes $u_i$ with weights $a_i$, evaluate each cell probability directly as $\sum_i a_i b_c(u_i)$, where $c$ indexes a count cell. Feasibility is automatic as long as the ordered nodes lie in $[0,1]$, the prescribed endpoints are respected and the weights are nonnegative and sum to one. Allow zero weights and limits in which nodes meet or reach an endpoint to include boundary fits. For an interior moment vector either principal representation has exactly as many free parameters as there are nonconstant identified moments. For example, with $v=3$, the lower representation has two free nodes and one free weight. The upper representation has one free node between two prescribed endpoints and two free weights. Fit either set of three parameters, recover the moments, and construct the other representation by quadrature. Fitting six free parameters would count the same information twice.
+
+For fixed nodes the log likelihood is concave in the weights. When the nodes move, the cell probabilities depend nonlinearly on them and joint concavity generally fails. Lindsay's (1983) score criterion gives a way to check a numerical answer. Given candidate fitted probabilities $\widehat\pi_c>0$ in every occupied cell, replace a fraction $\epsilon$ of the fitted mixing law by an atom at any $u\in[0,1]$. Cell $c$ then has probability $(1-\epsilon)\widehat\pi_c+\epsilon b_c(u)$. The derivative of the *per-location log likelihood* at $\epsilon=0$ is
+$$
+D(u)=\sum_{c:h_c>0}\frac{h_c b_c(u)}{\widehat\pi_c}-1.
+$$
+A positive value gives an explicit change that improves the fit. Conversely, if $D(u)\le0$ for all $u$, integrating this inequality against any competing law and applying $\log z\le z-1$ as in Example 1 proves global optimality. Here $D$ is a polynomial, so for modest degrees one can check the endpoints and all interior stationary points.
+
+**Why higher empirical moments are fitted jointly.** This criterion also supplies a small counterexample to sequentially freezing every feasible lower moment. With $v=3$ and $(n_0,n_1,n_2,n_3)=(18,5,8,1)$, the empirical moments are $(1/4,11/96,1/32)$. The first two are feasible together, since $(1/4)^2<11/96<1/4$. A candidate mixing law $\tfrac12\delta_0+\tfrac12\delta_{1/2}$ instead gives expected counts $(18,6,6,2)$. Substitution into the score gives $D(q)=-2q(q-1/2)^2\le0$, certifying this fit. Its moment vector is $(1/4,1/8,1/16)$. All cells are occupied, so the likelihood is strictly concave in the cell probabilities and the fitted histogram is unique. Holding the second moment at $11/96$ would miss the maximum, even though the empirical first two moments could have been extended to a feasible vector.
 
 ## References for the identification argument
 
 - George, E. O., and Bowman, D. (1995). A full likelihood procedure for analysing exchangeable binary data. *Biometrics*, **51**, 512–523. https://doi.org/10.2307/2532939
+- Lindsay, B. G. (1983). The geometry of mixture likelihoods: a general theory. *Annals of Statistics*, **11**, 86–94. https://doi.org/10.1214/aos/1176346059
+- Karlis, D., and Xekalaki, E. (1999). Improving the EM algorithm for mixtures. *Statistics and Computing*, **9**, 303–307. https://doi.org/10.1023/A:1008968107680
 - Wood, G. R. (1999). Binomial mixtures: Geometric estimation of the mixing distribution. *Annals of Statistics*, **27**, 1706–1721. https://doi.org/10.1214/aos/1017939148 (especially the Introduction and Section 4).
-- D'Haultfœuille, X., and Rathelot, R. (2017). Measuring segregation on small units: A partial identification analysis. *Quantitative Economics*, **8**(1), 39–73. https://doi.org/10.3982/QE501 (especially Section 2.3 on principal representations and their computation).
-- Winkler, G. (1988). Extreme points of moment sets. *Mathematics of Operations Research*, **13**, 581–587. https://doi.org/10.1287/moor.13.4.581
+- D'Haultfœuille, X., and Rathelot, R. (2017). Measuring segregation on small units: A partial identification analysis. *Quantitative Economics*, **8**(1), 39–73. https://doi.org/10.3982/QE501 (especially Sections 2.3 and 3.1 on principal representations and constrained maximum likelihood).
 - Karlin, S., and Studden, W. J. (1966). *Tchebycheff Systems: With Applications in Analysis and Statistics*. Interscience Publishers, New York (especially pp. 55--56 on principal representations).
 - Gautschi, W. (2004). *Orthogonal Polynomials: Computation and Approximation*. Oxford University Press (especially Section 1.4.2 on Gauss, Gauss--Radau, and Gauss--Lobatto quadrature). https://doi.org/10.1093/oso/9780198506720.001.0001
+- Aldaz, J. M., Kounchev, O., and Render, H. (2009). Bernstein operators for exponential polynomials. *Constructive Approximation*, **29**, 345–367. https://arxiv.org/abs/0805.1618
+
+- Pachón, R., and Trefethen, L. N. (2009). Barycentric-Remez algorithms for best polynomial approximation in the chebfun system. *BIT Numerical Mathematics*, **49**, 721–741. https://doi.org/10.1007/s10543-009-0240-1
 - Krein, M. G., and Nudelman, A. A. (1977). *The Markov Moment Problem and Extremal Problems*. American Mathematical Society, Translations of Mathematical Monographs, Vol. 50. https://doi.org/10.1090/mmono/050
 - Huybrechs, D. (2022). On the computation of Gaussian quadrature rules for Chebyshev sets of linearly independent functions. *SIAM Journal on Numerical Analysis*, **60**(3), 1168–1192. https://doi.org/10.1137/21M1456935 (especially Sections 2--3).
 
