@@ -1287,9 +1287,9 @@ where $\psi$ is the digamma function. Solving the principal-representation equat
 ### Restricting the maximum location-level prevalence
 
 Epidemiological knowledge may provide a defensible upper bound $b$ on prevalence at any location, without specifying the shape of the mixing distribution. We can then restrict the admissible distributions of $P_j$ to support on $[0,b]$, where $0<b\leq1$. The unrestricted problem corresponds to $b=1$. For equal pool sizes this restricts $Q_j=1-(1-P_j)^s$ to $[0,B_s(b)]$, where
-$
+$$
 B_s(b)=1-(1-b)^s.
-$
+$$
 For mixed pool sizes the corresponding domain for $X_j=1-P_j$ is $[1-b,1]$.
 
 The population count law still identifies the same moments. All the Chebyshev systems above, including their augmentations by the target function, remain Chebyshev systems on these smaller intervals. The principal-representation theory therefore applies directly, with the same support patterns but with the endpoints of the restricted interval replacing the original endpoints. For the equal-size case the standard quadrature machinery on $[0,1]$ can also be reused by rescaling $Q_j$ by $B_s(b)$, dividing the $k$th moment by $B_s(b)^k$, and using the target function $f_s\{B_s(b)q\}$ in the rescaled coordinate $q$. The worst-case minimax approximation argument likewise applies with the approximation domain restricted to $[0,B_s(b)]$.
@@ -1297,24 +1297,24 @@ The population count law still identifies the same moments. All the Chebyshev sy
 For fixed population moments, reducing $b$ can only narrow the identification interval, provided the moment vector remains feasible. In fact, for equal pool sizes the lower principal representation never uses the right endpoint and is unchanged throughout the feasible range of $b$: only the upper bound changes. If the moments become infeasible, there is no compatible distribution and the identification interval is empty.
 
 **Illustration with two pools per location.** Retain the notation $m_1=\mathbb E(Q_j)$, $m_2=\mathbb E(Q_j^2)$ and let $V=m_2-m_1^2$. For nondegenerate moments the restricted problem is feasible precisely when $B_s(b)\geq m_2/m_1$, or $b\geq f_s(m_2/m_1)$. Necessity follows from $Q_j^2\leq B_s(b)Q_j$ and sufficiency follows from the lower principal representation above. The upper principal representation has an interior node $a_b$ and the endpoint $B_s(b)$, with weight $w_b$ at the endpoint. Matching the moments gives
-$
+$$
 a_b=m_1-\frac{V}{B_s(b)-m_1},\qquad
 w_b=\frac{V}{V+\{B_s(b)-m_1\}^2}.
-$
+$$
 Consequently,
-$
+$$
 p_{\min}^{(b)}=\frac{m_1^2}{m_2}f_s(m_2/m_1),\qquad
 p_{\max}^{(b)}=(1-w_b)f_s(a_b)+w_b b.
-$
+$$
 The two bounds coincide at the minimum feasible cap.
 
 Consider two true population distributions with the same mean $p=1\%$ and individual-level ICC $\rho=0.1$, and two pools of size 25 per location. The first is the running example $P_j\sim\operatorname{Beta}(0.09,8.91)$, with support $[0,1]$. For the second let $P_j=cZ_j$, where $c=0.2$ and $Z_j\sim\operatorname{Beta}(\alpha_c,\beta_c)$. To obtain the same prevalence and ICC, set
-$
+$$
 \mu_c=p/c,\qquad
 \kappa_c=\frac{c-p}{\rho(1-p)}-1,\qquad
 \alpha_c=\mu_c\kappa_c,\quad
 \beta_c=(1-\mu_c)\kappa_c.
-$
+$$
 These choices ensure $\mathbb E(P_j)=p$ and $\operatorname{Var}(P_j)=\rho p(1-p)$, with $\alpha_c\approx0.04596$ and $\beta_c\approx0.87323$. The construction requires $\kappa_c>0$, as is the case here.
 
 For each population we calculate its identified moments once and hold them fixed as the assumed cap $b$ varies; we do not truncate or refit the true distribution at each cap.
@@ -1376,7 +1376,7 @@ cap_plot <- function(d, ylim, main, true_cap=NULL, chord=FALSE) {
   }
   legend("topleft",labs,col=lc,lty=lt,bty="n",cex=.76)
 }
-cap_grid <- seq(.1,1,length.out=901)
+cap_grid <- seq(.055,1,length.out=901)
 cap_standard <- cap_bounds(cap_grid,25,cap_moments(25))
 cap_scaled <- cap_bounds(cap_grid,25,cap_moments(25,.2))
 stopifnot(abs(cap_standard$lo[1]-.00718889328)<1e-9,
@@ -1397,10 +1397,10 @@ In the standard beta example the unrestricted interval is $[0.7189\%,7.2746\%]$,
 For the genuinely bounded population all caps $b\geq0.2$ are correctly specified, so the interval necessarily contains the true mean. Reducing $b$ from 1 to the actual support limit of 0.2 narrows the interval from $[0.7154\%,7.4985\%]$ to $[0.7154\%,1.6050\%]$ without misspecification. Below 0.2 the restriction is again counterfactual; at $b=0.1$ the upper bound is about $0.9541\%$, excluding the true mean. Here the interval excludes the mean below $b\approx0.1081$, whereas feasibility persists down to $b\approx0.0504$. Thus compatibility with the observed moments does not establish that a support restriction is correct. A misspecified restriction may still contain the true mean, or may exclude it entirely.
 
 **Approximate linearity in the prevalence cap.** For pools of size 25 the upper bound is nearly linear in $b$ over much of the plotted range. This occurs because $B_s(b)=1-(1-b)^s$ is already close to one for moderately large $b$ and $s$. The interior node and endpoint weight therefore change very little; the main change in the upper bound comes from the term $w_b b$. More precisely, for fixed nondegenerate interior moments, expanding the node and weight expressions about $B_s(b)=1$ gives
-$
+$$
 p_{\max}^{(b)}=p_{\max}^{(1)}-w_1(1-b)+O((1-b)^s)
 \qquad(b\uparrow1),
-$
+$$
 where $w_1$ denotes the weight at the right endpoint in the unrestricted upper rule. Both node and weight differ from their unrestricted values by $O((1-b)^s)$, and $f_s$ is smooth near the interior node. Since the lower bound is constant, the same approximation applies to the change in interval width.
 
 The relationship is not exactly linear. Retaining the standard beta population but using two pools of size five illustrates more pronounced curvature.
